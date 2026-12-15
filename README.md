@@ -1,4 +1,4 @@
-# CaseFlow
+# Knowledge base CaseFlow
 # CaseFlow — Especificación funcional y arquitectura de solución
 
 ## Plataforma modular de solicitudes, asignaciones, trabajo técnico y resolución
