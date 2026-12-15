@@ -1,0 +1,22 @@
+{
+  "status": "Organización documental local; no aprobación de requisitos",
+  "owners": {
+    "requirements": "docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md",
+    "planning": "docs/CaseFlow_Product_Backlog_V1.1.md",
+    "epic05_contracts": "docs/sdd/epic-05/specs/00-discovery-baseline.md",
+    "epic05_workflow": "docs/sdd/epic-05/README.md",
+    "knowledge_workflow": "docs/sdd/WORKFLOW.md",
+    "observed_local_state": "knowledge/CURRENT_STATE.md",
+    "local_validation": "knowledge/audit/VALIDATION_REPORT.md"
+  },
+  "aliases": {
+    "README.md": "docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md",
+    "ProductBacklog.md": "docs/CaseFlow_Product_Backlog_V1.1.md"
+  },
+  "historical_copies": {
+    "docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md": "docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md"
+  },
+  "evidence": ["docs/sdd/epic-05/evidences/US-05.2-evidence.md"],
+  "original_planning_source": "CaseFlow_Plan_Siguientes_Pasos.xlsx",
+  "generated_extract": "knowledge/extracted/CaseFlow_Plan_Siguientes_Pasos.md"
+}

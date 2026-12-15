@@ -1,0 +1,148 @@
+"""Regenerate source inventory and explicit trace links without inventing relationships."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+from extract_excel import ROOT, escaped
+
+BACKLOG = ROOT / "docs/CaseFlow_Product_Backlog_V1.1.md"
+BASELINE = ROOT / "knowledge/audit/source-baseline.json"
+SPEC = "docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md"
+
+
+def slug(text):
+    text = re.sub(r"[`*_]", "", text).lower()
+    return re.sub(r"[^\w\- ]", "", text, flags=re.UNICODE).replace(" ", "-")
+
+
+def stories():
+    content = BACKLOG.read_text(encoding="utf-8")
+    matches = list(re.finditer(r"^#### (US-\d{2}\.\d+) — (.+)$", content, re.M))
+    result = []
+    for i, match in enumerate(matches):
+        block = content[match.end():matches[i + 1].start() if i + 1 < len(matches) else content.index("## 5. Plan de capacidad")]
+        deps = re.search(r"\*\*Dependencias:\*\* (.+)", block).group(1)
+        result.append({"id": match[1], "title": match[2], "anchor": slug(match[1] + " — " + match[2]),
+                       "dependencies": re.findall(r"US-\d{2}\.\d+", deps),
+                       "criteria": sorted(set(re.findall(r"CA-\d+", block))), "block": block})
+    return result
+
+
+def source_info(path):
+    if path == "LICENSE":
+        return "Repositorio", "Licencia original", "Sin versión documental", "Gobierno del repositorio"
+    if path.endswith(".xlsx"):
+        return "CaseFlow", "Plan por incrementos; datos y fórmulas", "Sin versión funcional declarada; metadatos de creación 2026-12-15", "Extracción, backlog y conflictos"
+    if path.startswith("templates/"):
+        return "Motor Power Automate / CaseFlow", "Plantilla JSON local; no flujo certificado", "schemaVersion del propio JSON", "Arquitectura, trazabilidad y ejemplo"
+    if path in {"README.md", "ProductBacklog.md"}:
+        return "CaseFlow", "Entrada de navegación; contenido original preservado en fuente canónica", "Antes: spec v2 / backlog V1.1; ahora índice", "Índice y fuentes canónicas"
+    if "CaseFlow_Especificacion" in path:
+        return "CaseFlow", "Diseño objetivo" + ("; copia histórica no canónica" if "reports/" in path else "; fuente canónica de requisitos"), "v2.0; 2026-12-12; borrador", "Visión, dominio, modelo, reglas, seguridad"
+    if "Product_Backlog" in path:
+        return "CaseFlow", "Planificación canónica de historias", "V1.1; 2026-12-14; propuesta", "Backlog y trazabilidad"
+    if "/prompts/" in path:
+        return "CaseFlow / herramientas", "Prompt histórico; no instrucción activa", "Sin versión uniforme; consultar fuente", "Workflow y descubrimiento de alcance"
+    if "/templates/" in path:
+        return "EPIC 05", "Plantilla documental SDD existente", "Sin versión declarada", "Workflow; conservar especialización"
+    if "/evidences/" in path:
+        return "US-05.2 / motor", "Evidencia narrativa reportada", "2026-12-15; revisión c7b9de4 declarada con cambios locales", "Estado, trazabilidad, conflictos"
+    if "/reports/" in path:
+        day = "15" if "EnvironmentVariables" in path else "14"
+        return "CaseFlow / motor Dataverse", "Informe de implementación y comprobaciones reportadas", f"2026-12-{day}", "Estado, modelo y seguridad"
+    if "/specs/" in path:
+        return "EPIC 05 / motor", "Spec o discovery; contiene estados y acuerdos reportados", "2026-12-15; foundation v1.1 cuando aplica", "Contratos, trazabilidad, estado"
+    if "/epic-05/" in path:
+        return "EPIC 05", "Guía y controles de operación", "Sin versión uniforme; consultar fuente", "Workflow y controles específicos"
+    kind = "Informe histórico del motor" if any(w in path for w in ("REPORT", "AUDIT", "PULL_REQUEST")) else "Guía técnica del motor"
+    return "Motor Power Automate", kind, "Round 1 / v1 o v2 según fuente; no versión global", "Arquitectura de herramientas, límites y enlaces heredados"
+
+
+def catalog():
+    original = json.loads(BASELINE.read_text(encoding="utf-8"))["files"]
+    lines = ["# Catálogo de fuentes y autoridad", "", "Estado: inventario de las 64 fuentes iniciales, inspeccionadas localmente el 15-12-2026. Generado por scripts/refresh_indexes.py; metadatos documentales son declaraciones de las fuentes, no validación externa.", "",
+             "## Responsabilidad por tema", "",
+             "| Tema | Fuente mantenida | Cómo interpretar autoridad |", "|---|---|---|",
+             f"| Requisitos y reglas | [Spec v2](../{SPEC}), secciones 1–23 | Comportamiento objetivo; conserva estado de borrador |",
+             "| Plan y prioridades | [Backlog V1.1](../docs/CaseFlow_Product_Backlog_V1.1.md), secciones 3–7 | Propuesta de 39 historias; estados no se actualizan por inferencia |",
+             "| Contratos EPIC 04 consumidos por EPIC 05 | [Discovery](../docs/sdd/epic-05/specs/00-discovery-baseline.md), sección 3 | Acuerdos reportados; despliegue separado |",
+             "| Diseño por historia EPIC 05 | [Specs](../docs/sdd/epic-05/README.md), sección 3 | Cada spec mantiene criterios y contrato de su historia |",
+             "| Evidencias históricas | Informes EPIC 01 y [evidencia US-05.2](../docs/sdd/epic-05/evidences/US-05.2-evidence.md) | Resultados atribuidos a autores/fecha; no ejecuciones de esta sesión |",
+             "| Observación local | [CURRENT_STATE](CURRENT_STATE.md), [validación](audit/VALIDATION_REPORT.md) | Solo alcance comprobado en este repositorio |",
+             "| Actividades originales del Excel | [Libro](../CaseFlow_Plan_Siguientes_Pasos.xlsx), [extracción](extracted/CaseFlow_Plan_Siguientes_Pasos.md) | Fuente original y vista generada; no reemplaza prioridades del backlog |", "",
+             "[Registro canónico legible por scripts](canonical-sources.json). La fecha más reciente no da prioridad normativa. Una evidencia no cambia por sí sola el requisito; un requisito no demuestra implementación. Ante discrepancia, enlazar ambas fuentes y registrar el impacto en [CONFLICTS](CONFLICTS.md).", "",
+             "## Inventario por archivo", "", "Los hashes originales están en [source-baseline.json](audit/source-baseline.json). Los derivados nuevos se navegan desde [INDEX](INDEX.md), [WORKFLOW](../docs/sdd/WORKFLOW.md) y [scripts](../scripts/README.md).", "",
+             "| Fuente | Ámbito | Naturaleza / propósito | Versión o fecha declarada | Relación con derivados |", "|---|---|---|---|---|"]
+    for path in original:
+        info = source_info(path)
+        lines.append(f"| [{path}](../{path}) | " + " | ".join(escaped(x) for x in info) + " |")
+    lines += ["", "## Copias y referencias externas", "",
+              "El README inicial contenía la spec v2 y ProductBacklog era equivalente al backlog de docs normalizando finales de línea. Ambos ahora enlazan a la fuente canónica; sus hashes originales y comprobaciones de contenido están en la baseline. La copia de spec bajo EPIC 01 permanece histórica e idéntica por hash.", "",
+              "Los informes referencian jotakv/allsetic-power-automate-engine y jotakv/allsetic-dataverse-engine. No se consultaron ni clonaron. Rutas Services, schemas, tests y scripts de PowerShell citadas corresponden a esos contextos y no deben asumirse disponibles aquí. Véase [enlaces previos](audit/LEGACY_LINKS.md).", ""]
+    return "\n".join(lines)
+
+
+def traceability():
+    lines = ["# Matriz de trazabilidad", "", "Estado: vínculos explícitos de fuentes locales. Generado por scripts/refresh_indexes.py. No infiere implementación ni aprueba criterios. Conserva los 39 IDs del [backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), sección 4.", "",
+             "Cada fila relaciona fuente → requisito/regla explícitos → historia → spec → artefacto → evidencia → estado. `Pendiente` significa que no se ha establecido el vínculo en las fuentes inspeccionadas, no que la regla no aplique. Los CA se identifican junto con su historia. Dependencias se conservan según el backlog; no se presume que estén resueltas.", "",
+             "| Fuente / sección | Requisito o regla explícitos | Historia | Especificación | Artefacto local | Prueba / evidencia | Estado y dependencias |", "|---|---|---|---|---|---|---|"]
+    for story in stories():
+        sid = story["id"]
+        epic_num = sid.split("-")[1].split(".")[0]
+        path = ROOT / f"docs/sdd/epic-{epic_num}/specs/{sid}-spec.md"
+        spec_link, artifact, evidence = "Pendiente", "Pendiente", "Pendiente"
+        text = story["block"]
+        if path.exists():
+            spec_link = f"[Spec {sid}](../{path.relative_to(ROOT).as_posix()})"
+            text += "\n" + path.read_text(encoding="utf-8")
+            candidates = list((ROOT / "templates").glob(sid.lower().replace(".", "-") + "-*.json"))
+            artifact = " · ".join(f"[{p.name}](../{p.relative_to(ROOT).as_posix()})" for p in candidates) or "Pendiente"
+        rules = sorted(set(re.findall(r"\b(?:RN|RF)-\d+\b", text)))
+        rule_links = ", ".join(f"[{rule}](../{SPEC})" for rule in rules) or "Pendiente de mapeo RF/RN"
+        state = "To Do en backlog; sin prueba de producto ejecutada aquí"
+        if sid == "US-05.2":
+            evidence = "[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), CA-01–03 sin Run IDs concretos"
+            state = "To Do vs activado/probado reportado; KB-C03"
+        elif epic_num == "05" and path.exists():
+            state = "Spec y JSON observados; despliegue/pruebas no verificados aquí"
+        elif path.exists():
+            state = "Spec borrador SDD observada; artefacto/despliegue/pruebas pendientes"
+        deps = ", ".join(story["dependencies"]) or "Sin dependencia interna en backlog"
+        lines.append(f"| [Backlog / {sid}](../docs/CaseFlow_Product_Backlog_V1.1.md#{story['anchor']}) | {rule_links} | {sid} — {story['title']} | {spec_link} | {artifact} | {evidence} | {state}. Dependencias: {deps} |")
+    lines += ["", "## Referencias explícitas del Excel", "",
+              "Las actividades no tienen IDs US. Esta tabla conserva referencias literales a RF/RN/ADR sin asignarles historias por similitud. Fuente: [extracción](extracted/CaseFlow_Plan_Siguientes_Pasos.md), hoja Plan de actividades.", "",
+              "| Fuente / fila | RF/RN/ADR citados | Historia / spec / artefacto / evidencia | Estado |", "|---|---|---|---|"]
+    data = json.loads((ROOT / "knowledge/extracted/CaseFlow_Plan_Siguientes_Pasos.manifest.json").read_text(encoding="utf-8"))
+    for sheet in data["sheets"]:
+        for row in sheet["rows_with_content"]:
+            content = " ".join(str(c["value"]["value"]) for c in sheet["cells"] if c["row"] == row)
+            ids = sorted(set(re.findall(r"\b(?:RF|RN|ADR)-\d+\b", content)))
+            if ids:
+                lines.append(f"| [{sheet['name']} / fila {row}](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-{sheet['index']}) | {', '.join(ids)} | Pendiente de correspondencia | Referencia literal, sin prueba |")
+    lines += ["", "## Evidencia local y rutas no disponibles", "",
+              "Los informes de EPIC 01 describen componentes habilitadores, pero no demuestran por sí mismos la aceptación de una historia del backlog posterior. No se asignan a historias sin un vínculo expreso. El código y los tests de los motores no están aquí; véase [CURRENT_STATE](CURRENT_STATE.md).", "",
+              "[Validación de esta preparación](audit/VALIDATION_REPORT.md) acredita herramientas documentales locales. [Ejemplo US-05.2](../docs/sdd/examples/US-05.2-documentary-review.md) mantiene una observación puntual y tareas de revisión sin sustituir la spec.", ""]
+    return "\n".join(lines)
+
+
+def outputs():
+    return {ROOT / "knowledge/SOURCE_CATALOG.md": catalog(), ROOT / "knowledge/TRACEABILITY.md": traceability()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    for path, content in outputs().items():
+        if args.check:
+            if not path.exists() or path.read_bytes() != content.encode("utf-8"):
+                raise SystemExit("STALE: " + str(path))
+        else:
+            path.write_bytes(content.encode("utf-8"))
+    print("Source catalog and 39-story traceability: " + ("current" if args.check else "written"))
+
+
+if __name__ == "__main__":
+    main()

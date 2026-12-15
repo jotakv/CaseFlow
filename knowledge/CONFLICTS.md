@@ -1,0 +1,87 @@
+# Discrepancias y decisiones de reconciliación
+
+Estado: hallazgos de lectura local del 15-12-2026. No se resuelven diferencias de negocio por fecha o intuición. Las fuentes permanecen intactas salvo las entradas README y ProductBacklog, cuyo contenido quedó preservado en sus fuentes canónicas.
+
+<a id="kb-c01"></a>
+
+## KB-C01 — Prefijo propuesto frente a reportado
+
+Fuentes: [spec v2](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), introducción y sección 17.3 (`cf_*`); [informe de modelo](../docs/sdd/epic-01/reports/CaseFlow_Dataverse_DataModel_Implementation_Report.md), sección A, y [discovery](../docs/sdd/epic-05/specs/00-discovery-baseline.md), sección 2 (`al_*`, `12091`).
+
+Impacto: un reemplazo mecánico puede crear componentes incorrectos o duplicados. Discovery afirma que cerró la diferencia en DEV; esta tarea solo comprueba que existe esa afirmación. Pendiente: registrar el mapa de nombres y el entorno de validez en el contrato de cada incremento, con verificación remota cuando se autorice.
+
+<a id="kb-c02"></a>
+
+## KB-C02 — Offline condicional u obligatorio
+
+Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), ADR-009 y RF-29–32; [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-3), filas 27–31; [informe variables](../docs/sdd/epic-01/reports/CaseFlow_EnvironmentVariables_Implementation_Report.md), sección 6: extensión/condicional o fuera del MVP. [Backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), sección 1 y US-02.5/6: offline obligatorio para demo.
+
+Impacto: tecnología, licencias, capacidad y aceptación cambian. Pendiente: dueño de producto confirma el alcance de la siguiente entrega y se documenta la decisión sin modificar retroactivamente las fuentes históricas.
+
+<a id="kb-c03"></a>
+
+## KB-C03 — To Do, checklist y cierre reportado de US-05.2
+
+Fuentes: [backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), US-05.2: To Do; [kit EPIC 05](../docs/sdd/epic-05/README.md), sección 6: checkbox pendiente; [spec](../docs/sdd/epic-05/specs/US-05.2-spec.md), sección 1: activado/probado; [evidencia](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), sección 2: prueba OK reportada y Run IDs CA-01–03 por anexar.
+
+Impacto: cerrar una historia automáticamente ocultaría el nivel de prueba disponible. Pendiente: conciliar estados con evidencia por criterio; conservar la diferencia entre prueba funcional reportada y trazabilidad formal pendiente. La dependencia US-04.3 sigue marcada pendiente de despliegue en la propia spec.
+
+<a id="kb-c04"></a>
+
+## KB-C04 — Dos presupuestos y unidades de trabajo
+
+Fuentes: [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-1), D21/E21: 248 h / 285,2 h con 15%; [backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), sección 5: 141 h / 169,2 h con 20%. El Excel tiene 30 actividades; el backlog 39 historias.
+
+Impacto: no hay correspondencia 1:1 documentada y no se pueden sumar ambos presupuestos. Pendiente: acordar qué alcance y estimación rigen la siguiente entrega, incluyendo trabajo ya realizado y responsabilidades. La extracción no recalcula ni valida planificación.
+
+<a id="kb-c05"></a>
+
+## KB-C05 — Variables y automatización: faltan frente a avance reportado
+
+Fuentes: [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-2), filas 16–17: faltan; [informe variables](../docs/sdd/epic-01/reports/CaseFlow_EnvironmentVariables_Implementation_Report.md), secciones 3–5: doce definiciones reportadas y valores pendientes; [evidencia US-05.2](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), sección 1: un flujo reportado activo.
+
+Impacto: repetir aprovisionamiento puede ser innecesario. Pendiente: actualizar el estado de planificación con evidencia de cada componente y entorno. No concluir que todas las conexiones y variables estén operativas por existir definiciones.
+
+<a id="kb-c06"></a>
+
+## KB-C06 — Seguridad diseñada frente a privilegios reportados
+
+Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), RN-07/08/20/21 y sección 11; [informe de seguridad](../docs/sdd/epic-01/reports/CaseFlow_Security_Implementation_Report.md), sección 3; [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-3), filas 5 y 14.
+
+Impacto: propiedad OrganizationOwned y lecturas Global/Local necesitan evaluación frente al aislamiento esperado. Pendiente: decisión de propiedad por tabla y pruebas con identidades distintas, sin recrear tablas automáticamente.
+
+<a id="kb-c07"></a>
+
+## KB-C07 — Informes del motor importados sin su código
+
+Fuentes: [informe Round 1](../docs/ROUND_1_IMPLEMENTATION_REPORT.md), [foundation](../docs/sdd/epic-05/specs/01-engine-foundation-spec.md), [informe conexiones](../docs/CONNECTION_PROVISIONING_IMPLEMENTATION_REPORT.md); [baseline local](audit/source-baseline.json).
+
+Impacto: 60, 82, 86 y 140 tests describen distintas revisiones del motor, no una suite local ni necesariamente un conflicto entre sí. Las rutas Services, schemas, tests y scripts de PowerShell referidas no están aquí. Pendiente: identificar repositorio y revisión antes de reproducir esos resultados. [Enlaces previos](audit/LEGACY_LINKS.md) separa faltantes de los enlaces nuevos válidos.
+
+<a id="kb-c08"></a>
+
+## KB-C08 — CaseFlow_Core frente a CaseFlow
+
+Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), sección 17.2: primera solución CaseFlow_Core; [informe modelo](../docs/sdd/epic-01/reports/CaseFlow_Dataverse_DataModel_Implementation_Report.md), sección A: CaseFlow no administrada.
+
+Impacto: comandos y promoción ALM dependen del nombre real. Pendiente: documentar la adopción o evolución de la nomenclatura, sin renombrar solución ni asumir modularización ya realizada.
+
+<a id="kb-c09"></a>
+
+## KB-C09 — Escritura directa o API transaccional
+
+Fuentes: [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-3), fila 15: flujo crea Assignment; fila 25: Custom API o Power Automate para resolución. [Spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), ADR-007, y [backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), sección 8, sitúan invariantes en servidor. [Discovery](../docs/sdd/epic-05/specs/00-discovery-baseline.md), sección 3, define APIs concretas.
+
+Impacto: los enunciados amplios del Excel no deben convertirse en escrituras que eviten contratos. Pendiente: refinar esas actividades frente a los contratos acordados y registrar la correspondencia con historias.
+
+<a id="kb-c10"></a>
+
+## KB-C10 — Evidencia de retryPolicy frente al artefacto actual
+
+Fuentes: [evidencia US-05.2](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), sección 3: deuda de `runtimeConfiguration.retryPolicy`; [spec US-05.2](../docs/sdd/epic-05/specs/US-05.2-spec.md), sección 5, y [esquema del motor](../docs/FLOW_SCHEMA_SPECIFICATION.md): `inputs.retryPolicy`.
+
+Impacto: puede tratarse de una corrección posterior no conciliada, no necesariamente de un defecto actual. La [plantilla local](../templates/us-05-2-notify-tech-assignment.json) se puede inspeccionar, pero el perfil C# está ausente. Pendiente: comparar rutas JSON y revisión del motor en la siguiente revisión documental antes de declarar cerrada la deuda.
+
+## Duplicación resuelta en navegación
+
+El cuerpo del README inicial coincidía con la especificación v2; ProductBacklog coincidía con el backlog de docs normalizando finales de línea. Ahora son entradas de navegación a esas fuentes. La copia de spec en [informes EPIC 01](../docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md) es idéntica por SHA-256 y se conserva como copia histórica, fuera de la autoridad canónica. La [baseline](audit/source-baseline.json) permite comprobar la conservación.

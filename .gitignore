@@ -1,0 +1,4 @@
+# Local Python tooling only. Product sources and Excel remain visible to Git.
+__pycache__/
+*.py[cod]
+.venv/
