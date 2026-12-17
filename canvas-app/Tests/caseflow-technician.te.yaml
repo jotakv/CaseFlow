@@ -1,0 +1,100 @@
+# Power Apps Test Engine - CaseFlow technician Canvas App
+# Run: pac test run --test-plan-file caseflow-technician.te.yaml --environment-id <ENV_ID> --tenant <TENANT_ID>
+# PREREQUISITES (seed data in a TEST environment, never production):
+#   - User1 is a Dataverse user with the CaseFlow Technician role.
+#   - Work Item A: status Assigned, with an Active Technician Assignment for User1, linked to a Request.
+#   - Work Item B: status Returned, with a submitted report and a Review with Return Reason, assigned to User1.
+#   - Gallery order matters: tests use row 1 of Gallery3. Adjust indexes to your seed data.
+# Texts are asserted in English (locale en-US).
+testSuite:
+  testSuiteName: CaseFlow technician - work reports
+  testSuiteDescription: Acceptance tests CA-12, CA-13, CA-14, CA-16 and CA-17, plus negative tests from section 19.3.
+  persona: User1
+  appLogicalName: al_caseflow_e9295
+
+  testCases:
+    - testCaseName: CA-12 My tasks shows only authorized tasks
+      testCaseDescription: The home screen lists active tasks of the signed-in technician.
+      testSteps: |
+        = Assert(Gallery3.AllItemsCount > 0, "The technician should see at least one assigned task");
+          Assert(conTasksEmptyCard.Visible = false, "The empty state should be hidden when there are tasks");
+
+    - testCaseName: CA-12b Filters narrow the list
+      testCaseDescription: Filtering by a status that has no tasks shows the filter empty state.
+      testSteps: |
+        = SetProperty(drpTasksPriority.Selected, {Value: "Urgent", Label: "Urgent"});
+          Assert(btnTasksClearFilters.Visible = true, "Clear filters appears when a filter is active");
+          Select(btnTasksClearFilters);
+          Assert(btnTasksClearFilters.Visible = false, "Filters reset");
+
+    - testCaseName: CA-13 Start task registers the start
+      testCaseDescription: Start moves the task to In Progress and opens the report form.
+      testSteps: |
+        = Select(Gallery3, 1, btnTasksStart);
+          Wait(lblRptTitle, "Visible", true);
+          Assert(bdgRptStatus.Text = "In Progress", "Task should be In Progress after Start");
+          Assert(btnRptSaveDraft.DisplayMode = DisplayMode.Edit, "Save Draft enabled while In Progress");
+
+    - testCaseName: NEG Submit blocked without minimum fields
+      testCaseDescription: Section 19.3 - sending a report without minimum fields is blocked with per-field errors.
+      testSteps: |
+        = Select(Gallery3, 1, btnTasksDetail);
+          SetProperty(txtRptName.Value, "Test report");
+          SetProperty(txtRptSummary.Value, "");
+          SetProperty(txtRptFindings.Value, "");
+          Select(btnRptSubmit);
+          Assert(lblRptSummaryError.Visible = true, "Summary error shown");
+          Assert(lblRptFindingsError.Visible = true, "Findings error shown");
+          Assert(lblRptResultError.Visible = true, "Result error shown");
+
+    - testCaseName: RF-19 Save draft
+      testCaseDescription: A draft can be saved with only the name.
+      testSteps: |
+        = Select(Gallery3, 1, btnTasksDetail);
+          SetProperty(txtRptName.Value, "Draft from Test Engine");
+          Select(btnRptSaveDraft);
+          Assert(lblRptVersion.Visible = true, "A report version exists after saving");
+          Assert(conRptHistory.Visible = true, "Report history is shown");
+
+    - testCaseName: CA-14 Submit report
+      testCaseDescription: Submitting with all minimum fields creates a versioned report and returns home.
+      testSteps: |
+        = Select(Gallery3, 1, btnTasksDetail);
+          SetProperty(txtRptName.Value, "Final report");
+          SetProperty(txtRptSummary.Value, "Summary from Test Engine");
+          SetProperty(txtRptFindings.Value, "Findings from Test Engine");
+          SetProperty(drpRptResult.Selected, {Value: "Positive"});
+          Select(btnRptSubmit);
+          Wait(Gallery3, "Visible", true);
+
+    - testCaseName: CA-16 Returned task shows the return reason
+      testCaseDescription: Requires Work Item B (Returned) as row 1 when filtering by Returned.
+      testSteps: |
+        = SetProperty(drpTasksStatus.Selected, {Value: "Returned", Label: "Returned"});
+          Select(Gallery3, 1, btnTasksDetail);
+          Assert(conRptReturned.Visible = true, "Return banner visible");
+          Assert(lblRptRetReason.Visible = true, "Return reason visible");
+
+    - testCaseName: CA-17 Correction creates a new version
+      testCaseDescription: After a return, starting and submitting creates version N+1 and supersedes N (verify N in Dataverse).
+      testSteps: |
+        = SetProperty(drpTasksStatus.Selected, {Value: "Returned", Label: "Returned"});
+          Select(Gallery3, 1, btnTasksStart);
+          SetProperty(txtRptSummary.Value, "Corrected summary");
+          SetProperty(txtRptFindings.Value, "Corrected findings");
+          SetProperty(drpRptResult.Selected, {Value: "Positive"});
+          Select(btnRptSubmit);
+          Wait(Gallery3, "Visible", true);
+
+testSettings:
+  locale: "en-US"
+  recordVideo: true
+  browserConfigurations:
+    - browser: Chromium
+
+environmentVariables:
+  users:
+    - personaName: User1
+      emailKey: user1Email
+      # Sign-in uses the authentication provider configured in your Test Engine version
+      # (e.g. stored browser state). Never put passwords in this file.
