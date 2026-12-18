@@ -113,6 +113,8 @@ Según [00-discovery-baseline.md](../epic-05/specs/00-discovery-baseline.md) (Se
 | [EVIDENCE_TEMPLATE.md](../templates/EVIDENCE_TEMPLATE.md) | Registro obligatorio de resultados reales (Anexo D) con pruebas positivas, negativas y A/B. |
 | [HANDOFF_TEMPLATE.md](../templates/HANDOFF_TEMPLATE.md) | Cierre de sesión y traspaso de contexto sin perder bloqueos ni autorizaciones. |
 
+> **MVP iterativo con el plugin Power Pages de Claude Code:** [00-power-pages-mvp-iterativo.md](prompts/00-power-pages-mvp-iterativo.md) propone cuatro prompts cortos (esqueleto, autenticación, lectura con permisos por `contact`, alta de borrador + pruebas A/B) para una primera versión mínima. No sustituye los prompts por historia ni cierra `KB-Q07`, `DP-02` o `G0-03`.
+
 ### 3.2 Secuencia de historias, specs, prompts y correspondencia con el Plan
 
 > **Nota sobre estimaciones y correspondencia ([KB-C04](../../../knowledge/CONFLICTS.md#kb-c04)):** el [Backlog V1.1](../../CaseFlow_Product_Backlog_V1.1.md) estima EPIC 03 en **19 h base** (5 historias). La columna de actividades del [Plan consolidado](../../../knowledge/extracted/CaseFlow_Plan_Siguientes_Pasos.md) es una **correspondencia propuesta / de referencia** (no es una relación 1:1 ni se deben sumar las horas de ambos documentos).
