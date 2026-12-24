@@ -75,6 +75,16 @@ def link_issues(path):
     return result
 
 
+def extract_markdown_section(markdown, index, name):
+    """Return the table section for a sheet from extracted Markdown, or None if missing."""
+    normalized = markdown.replace("\r\n", "\n").replace("\r", "\n")
+    marker = f"## {index}. {name}\n"
+    if marker not in normalized:
+        return None
+    after_heading = normalized.split(marker, 1)[1]
+    return after_heading.split("### Anotaciones", 1)[0]
+
+
 def check_excel(manifest, require):
     """Independent XML decode; does not call extractor's OOXML helpers."""
     total_cells = 0
@@ -144,7 +154,14 @@ def check_excel(manifest, require):
     # Check rendered table cells separately from the extractor's render function.
     markdown = read(DEFAULT_OUTPUT)
     for sheet in manifest["sheets"]:
-        section = markdown.split(f"## {sheet['index']}. {sheet['name']}\n", 1)[1].split("### Anotaciones", 1)[0]
+        section = extract_markdown_section(markdown, sheet["index"], sheet["name"])
+        if section is None:
+            require(
+                False,
+                f"Sección Markdown ausente para hoja {sheet['index']}. {sheet['name']} "
+                f"en {DEFAULT_OUTPUT.relative_to(ROOT).as_posix()} (ejecutar extract_excel.py)",
+            )
+            continue
         rows = {}
         for line in section.splitlines():
             if re.match(r"^\| \d+ \|", line):
@@ -246,7 +263,7 @@ def validate(write_report=False):
     def walk(value, path="root"):
         if isinstance(value, dict):
             for key, child in value.items():
-                if key == "Send_Tech_Assignment_Email":
+                if key == "Send_Tech_Assignment_Email" and isinstance(child, dict):
                     actions.append((path + "." + key, child))
                 walk(child, path + "." + key)
         elif isinstance(value, list):

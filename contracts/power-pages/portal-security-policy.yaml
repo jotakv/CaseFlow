@@ -1,0 +1,64 @@
+# CaseFlow Power Pages Security Policy — Consumed by Factory Gate G-06
+# Target repository: ../caseflow3-portal (.powerpages-site/)
+schema_version: 1
+project: caseflow
+portal_repository: portal
+site_name: CaseFlow 3
+
+webapi_policies:
+  - entity: al_request
+    site_setting_name: Webapi/al_request/fields
+    # al_requeststatus and al_submittedon are forbidden in WebAPI fields until
+    # server-side validation plugins (US-04.1 / US-04.2) block status forgery (CF-001018).
+    # al_applicantcontactid is permitted ONLY because CF-Applicant-Own-Contact enforces
+    # Self-scoped Append (scope 756150004), preventing any contact from binding another contact.
+    forbidden_fields:
+      - al_requeststatus
+      - al_submittedon
+    allowed_fields:
+      - al_requestid
+      - al_requestnumber
+      - al_name
+      - al_description
+      - al_requesttypeid
+      - _al_requesttypeid_value
+      - al_applicantcontactid
+      - al_laststatuschangedon
+
+  - entity: al_requesttype
+    site_setting_name: Webapi/al_requesttype/fields
+    forbidden_fields: []
+    allowed_fields:
+      - al_requesttypeid
+      - al_name
+      - al_isactive
+      - al_portalenabled
+      - al_validfrom
+      - al_validto
+      - al_sortorder
+
+table_permission_policies:
+  - file: CF-Applicant-Own-Requests.tablepermission.yml
+    entitylogicalname: al_request
+    web_role_name: CF External Applicant
+    required_scope: 756150001   # Contact scope
+    required_contact_relationship: al_contact_request_applicant
+    expected_privileges:
+      read: true
+      create: true
+      write: false
+      delete: false
+      append: false
+      appendto: true
+
+  - file: CF-Applicant-Own-Contact.tablepermission.yml
+    entitylogicalname: contact
+    web_role_name: CF External Applicant
+    required_scope: 756150004   # Self scope (prevents al_applicantcontactid spoofing)
+    expected_privileges:
+      read: false
+      create: false
+      write: false
+      delete: false
+      append: true
+      appendto: false

@@ -1,216 +1,202 @@
-# CaseFlow — Plan consolidado y siguientes pasos
+# CaseFlow — Plan de siguientes pasos (extracción)
 
-> Plan de trabajo adaptado del Excel original. Las estimaciones se expresan en horas-persona y se conserva la distinción entre alcance núcleo y condicional.
+> Generado por scripts/extract_excel.py. No editar manualmente.
 
-## 1. Resumen ejecutivo
+Origen: [CaseFlow_Plan_Siguientes_Pasos.xlsx](../../CaseFlow_Plan_Siguientes_Pasos.xlsx). SHA-256: `079c0d9813ba7d72be2ea43b584647d1e32b698521e220fd58254dcb7ef2bc53`.
 
-El plan contempla dos escenarios: un MVP que cubre el ciclo completo de la solicitud y una versión completa que incorpora las funcionalidades condicionales.
+Lector: openpyxl 3.1.5. Sin recálculo. Orden y visibilidad del libro conservados.
 
-| Indicador | MVP | Plan completo |
-| --- | ---: | ---: |
-| Esfuerzo base | 175 h | 248 h |
-| Contingencia y gestión (15 %) | 26,25 h | 37,2 h |
-| **Esfuerzo total** | **201,25 h** | **285,2 h** |
-| **Duración estimada** | **3,35 semanas** | **4,75 semanas** |
-| Días laborables equivalentes del equipo | 16,77 | 23,77 |
+## Cobertura
 
-**MVP (0, A, B, C núcleo, D, E y T).** Flujo completo solicitante → técnico → resolución sin offline ni extensiones. Excluye también los adjuntos condicionales del portal.
+| Hoja | Visibilidad | Rango | Filas con contenido | Celdas con contenido | Fórmulas | Sin caché |
+|---|---|---|---:|---:|---:|---:|
+| [Resumen](#hoja-1) | visible | A1:F35 | 22 | 90 | 52 | 0 |
+| [Estado actual vs spec](#hoja-2) | visible | A1:C23 | 22 | 64 | 0 | 0 |
+| [Plan de actividades](#hoja-3) | visible | A1:E35 | 33 | 158 | 1 | 0 |
 
-**Plan completo.** Añade Canvas App/offline, tipos adicionales y adjuntos. Incluye los adjuntos del portal y los incrementos F y G.
+## Interpretación y límites
 
-La duración equivale al esfuerzo dividido entre la capacidad del equipo; no constituye un calendario fechado ni incorpora dependencias o esperas adicionales explícitas.
+- Las coordenadas y los encabezados originales se conservan. Se omiten filas totalmente vacías; los números de fila permiten localizarlas.
+- Las celdas vacías se representan sin contenido. Los valores tipados y el XML original por celda están en el manifiesto JSON adjunto.
+- Fechas/horas se expresan en ISO; los formatos numéricos originales se listan por estilo. No se simula la presentación numérica de Excel.
+- Las fórmulas se muestran junto a la caché guardada por el productor. Una caché ausente no vale cero; una caché existente puede estar desactualizada.
+- Colores, negritas y formatos se registran como observaciones, sin asignarles significado de estado. Revisar las leyendas textuales antes de interpretar colores.
+- Markdown no reproduce layout, fuentes completas, bordes, anchos, gráficos, imágenes, validaciones interactivas ni ejecución de formato condicional. No se renderizó Excel.
+- Comentarios clásicos e hipervínculos se extraen como texto, sin seguir sus destinos. Objetos, vínculos externos y comentarios modernos, si aparecen en las partes del paquete, requieren revisión específica.
+- El libro original conserva las características no representadas. El manifiesto enumera todas las partes OOXML y metadatos adicionales de hoja.
 
-## 2. Parámetros de planificación
+[Manifiesto de extracción](CaseFlow_Plan_Siguientes_Pasos.manifest.json).
 
-- **Equipo:** 2 Power Platform Senior Developers (2 FTE).
-- **Productividad:** 6 horas por persona y día.
-- **Jornada semanal:** 5 días laborables.
-- **Capacidad conjunta:** 12 h/día y 60 h/semana.
-- **Contingencia y gestión de proyecto:** 15 % (riesgos de plataforma y retrabajo).
+<a id="hoja-1"></a>
 
-## 3. Esfuerzo por incremento
+## 1. Resumen
 
-| Incremento | Núcleo (h) | Cond. (h) | Base (h) | +15 % (h) | Semanas |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 0 — Preparación | 6 | 0 | 6 | 6,9 | 0,12 |
-| A — Núcleo | 37 | 0 | 37 | 42,55 | 0,71 |
-| B — Automatización | 12 | 0 | 12 | 13,8 | 0,23 |
-| C — Portal | 28 | 12 | 40 | 46 | 0,77 |
-| D — Tramitación técnica | 48 | 0 | 48 | 55,2 | 0,92 |
-| E — Resolución | 28 | 0 | 28 | 32,2 | 0,54 |
-| F — Móvil/offline | 0 | 47 | 47 | 54,05 | 0,9 |
-| G — Extensibilidad | 0 | 14 | 14 | 16,1 | 0,27 |
-| T — Transversal | 16 | 0 | 16 | 18,4 | 0,31 |
-| **Total** | **175** | **73** | **248** | **285,2** | **4,75** |
+Visibilidad: `visible`. Rango: `A1:F35`. Combinadas: A30:F30, A31:F31, A32:F32, A33:F33, A34:F34, A35:F35.
 
-Los valores semanales se redondean a dos decimales; el total se calcula antes del redondeo.
+Filas ocultas: ninguna. Columnas ocultas: ninguna.
 
-## 4. Estado actual frente a la especificación
+Reglas de formato condicional (rangos): 0; validaciones: 0; tablas: ninguna.
 
-| Estado | Componentes |
-| --- | ---: |
-| Hecho | 5 |
-| Parcial | 4 |
-| Falta | 10 |
-| Pendiente de negocio | 1 |
+| Fila | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| 1 | CaseFlow — Siguientes pasos: resumen y calendario |  |  |  |  |  |
+| 4 | Parámetros (editables) |  |  |  |  |  |
+| 5 | Personas en el equipo de construcción (FTE) | 2 | Power Platform Senior Developers |  |  |  |
+| 6 | Horas productivas por persona y día | 6 |  |  |  |  |
+| 7 | Contingencia / gestión de proyecto (%) | 0.15 | Supuesto: riesgos de plataforma y retrabajo. |  |  |  |
+| 8 | Días laborables por semana | 5 |  |  |  |  |
+| 10 | Esfuerzo por incremento |  |  |  |  |  |
+| 11 | Incremento | Alcance núcleo (h) | Condicional (h) | Total (h) | Con contingencia (h) | Semanas calendario |
+| 12 | 0 - Preparación | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A12,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 6 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A12,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B12+C12<br>Caché: 6 (int) | =D12&#42;(1+$B$7)<br>Caché: 6.9 (float) | =E12/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.115 (float) |
+| 13 | A - Núcleo | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A13,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 37 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A13,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B13+C13<br>Caché: 37 (int) | =D13&#42;(1+$B$7)<br>Caché: 42.55 (float) | =E13/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.709166666666667 (float) |
+| 14 | B - Automatización | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A14,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 12 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A14,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B14+C14<br>Caché: 12 (int) | =D14&#42;(1+$B$7)<br>Caché: 13.8 (float) | =E14/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.23 (float) |
+| 15 | C - Portal | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A15,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 28 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A15,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 12 (int) | =B15+C15<br>Caché: 40 (int) | =D15&#42;(1+$B$7)<br>Caché: 46 (int) | =E15/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.766666666666667 (float) |
+| 16 | D - Tramitación técnica | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A16,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 48 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A16,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B16+C16<br>Caché: 48 (int) | =D16&#42;(1+$B$7)<br>Caché: 55.2 (float) | =E16/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.92 (float) |
+| 17 | E - Resolución | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A17,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 28 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A17,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B17+C17<br>Caché: 28 (int) | =D17&#42;(1+$B$7)<br>Caché: 32.2 (float) | =E17/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.536666666666667 (float) |
+| 18 | F - Móvil/offline | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A18,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 0 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A18,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 47 (int) | =B18+C18<br>Caché: 47 (int) | =D18&#42;(1+$B$7)<br>Caché: 54.05 (float) | =E18/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.900833333333333 (float) |
+| 19 | G - Extensibilidad | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A19,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 0 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A19,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 14 (int) | =B19+C19<br>Caché: 14 (int) | =D19&#42;(1+$B$7)<br>Caché: 16.1 (float) | =E19/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.268333333333333 (float) |
+| 20 | T - Transversal | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A20,'Plan de actividades'!$B$5:$B$34,"Núcleo")<br>Caché: 16 (int) | =SUMIFS('Plan de actividades'!$E$5:$E$34,'Plan de actividades'!$A$5:$A$34,$A20,'Plan de actividades'!$B$5:$B$34,"Condicional")<br>Caché: 0 (int) | =B20+C20<br>Caché: 16 (int) | =D20&#42;(1+$B$7)<br>Caché: 18.4 (float) | =E20/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 0.306666666666667 (float) |
+| 21 | TOTAL |  |  | =SUM(D12:D20)<br>Caché: 248 (int) | =SUM(E12:E20)<br>Caché: 285.2 (float) | =SUM(F12:F20)<br>Caché: 4.75333333333333 (float) |
+| 23 | Escenarios |  |  |  |  |  |
+| 24 | Escenario | Horas con contingencia | Semanas calendario | Qué incluye |  |  |
+| 25 | MVP: 0 + A + B + C + D + E + T (solo núcleo) | =(SUM(B12:B17)+B20)&#42;(1+$B$7)<br>Caché: 201.25 (float) | =B25/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 3.35416666666667 (float) | Flujo completo solicitante → técnico → resolución sin offline ni extensiones. |  |  |
+| 26 | Completo: todo el plan (incluye condicionales F, G, adjuntos) | =E21<br>Caché: 285.2 (float) | =B26/($B$5&#42;$B$6&#42;$B$8)<br>Caché: 4.75333333333333 (float) | Añade Canvas App/offline, tipos adicionales y adjuntos. |  |  |
 
-Los estados siguientes corresponden al diagnóstico del Excel y no a una nueva revisión del entorno.
+### Anotaciones y tipos
 
-### 4.1. Completado
+Sin comentarios clásicos ni hipervínculos en las celdas extraídas.
 
-- **Tablas núcleo:** Request, Request Type, Assignment, Work Item, Work Report, Review, Resolution, Info Request/Response, Comm Log, Status History, Assignment Rule.
-- **Choices:** Estados, prioridades, canales, decisiones, etc..
-- **Relaciones:** Request como agregado.
-- **Referencia de solicitud:** RF-05 referencia única legible.
-- **Vistas:** Bandejas por estado.
+### Estilos observados
 
-### 4.2. Parcialmente implementado
+| Estilo | Celdas | Formato y color (sin interpretación semántica) |
+|---|---|---|
+| 24 | A1 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 25 | A2, C5, C6, C7, C8 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": {"rgb": "FF595959"}, "foreground": {"rgb": "00000000"}, "italic": true, "number&#95;format": "General", "wrap&#95;text": false} |
+| 26 | A4, A10, A23, A29 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 27 | A5, A6, A7, A8 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 28 | B5, B6, B8 | {"background": {"rgb": "FFFFFF00"}, "bold": false, "fill": "solid", "font&#95;color": {"rgb": "FF0000FF"}, "foreground": {"rgb": "FFFFFF00"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 29 | B7 | {"background": {"rgb": "FFFFFF00"}, "bold": false, "fill": "solid", "font&#95;color": {"rgb": "FF0000FF"}, "foreground": {"rgb": "FFFFFF00"}, "italic": false, "number&#95;format": "0%", "wrap&#95;text": false} |
+| 30 | A11, B11, C11, D11, E11, F11, A24, B24, C24, D24 | {"background": {"rgb": "FF333333"}, "bold": true, "fill": "solid", "font&#95;color": {"rgb": "FFFFFFFF"}, "foreground": {"rgb": "FF1F3864"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 31 | A12, A13, A14, A15, A16, A17, A18, A19, A20 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 32 | B12, C12, D12, E12, F12, B13, C13, D13, E13, F13, B14, C14, D14, E14, F14, B15, C15, D15, E15, F15, B16, C16, D16, E16, F16, B17, C17, D17, E17, F17, B18, C18, D18, E18, F18, B19, C19, D19, E19, F19, B20, C20, D20, E20, F20 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "#,##0.0", "wrap&#95;text": false} |
+| 33 | A21 | {"background": {"rgb": "FFC6EFCE"}, "bold": true, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FFD9E2F3"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 34 | B21, C21, E21 | {"background": {"rgb": "FFC6EFCE"}, "bold": true, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FFD9E2F3"}, "italic": false, "number&#95;format": "#,##0.0", "wrap&#95;text": false} |
+| 35 | D21, F21 | {"background": {"rgb": "FF969696"}, "bold": true, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FF81D41A"}, "italic": false, "number&#95;format": "#,##0.0", "wrap&#95;text": false} |
+| 36 | A25, D25, A26, D26 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 37 | B25 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "#,##0", "wrap&#95;text": true} |
+| 38 | C25, C26 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "0.0", "wrap&#95;text": true} |
+| 39 | B26 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "#,##0.0", "wrap&#95;text": true} |
+| 40 | A30, A31, A32, A33, A34, A35 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
 
-- **Claves alternativas / idempotencia:** RN-19.
-- **Formularios:** Formularios de gestión.
-- **Roles de seguridad:** Solicitante, funcionario, técnico, aprobador, admin.
-- **Canvas App técnico:** App 'CaseFlow' creada con primera galería de datos, conectada a Dataverse y primer formulario.
+<a id="hoja-2"></a>
 
-### 4.3. Pendiente de implementación
+## 2. Estado actual vs spec
 
-- **Auditoría:** Historial reconstruible (RN-17).
-- **Seguridad por columna:** Ocultar notas internas al portal.
-- **Model-driven App + sitemap:** ADR-002 back-office.
-- **Validación de transiciones en servidor:** Invariantes críticas en servidor.
-- **Flujos Power Automate:** Asignación, notificación, vencimiento.
-- **Variables de entorno / conexiones:** ALM.
-- **Power Pages:** Canal externo.
-- **Offline:** Perfil offline.
-- **Adjuntos:** RF-35.
-- **Datos semilla:** Request Type, reglas, equipos.
+Visibilidad: `visible`. Rango: `A1:C23`. Combinadas: ninguna.
 
-### 4.4. Pendiente de decisión de negocio
+Filas ocultas: ninguna. Columnas ocultas: ninguna.
 
-- **Datos específicos de licencia:** `al_licensedetails`.
+Reglas de formato condicional (rangos): 0; validaciones: 0; tablas: ninguna.
 
-## 5. Plan de actividades por incremento
+| Fila | A | B | C |
+|---|---|---|---|
+| 1 | Lo que se tiene y lo que nos falta |  |  |
+| 3 | Componente | Requerido por la spec | Estado |
+| 4 | Tablas núcleo | Request, Request Type, Assignment, Work Item, Work Report, Review, Resolution, Info Request/Response, Comm Log, Status History, Assignment Rule | Hecho |
+| 5 | Choices | Estados, prioridades, canales, decisiones, etc. | Hecho |
+| 6 | Relaciones | Request como agregado | Hecho |
+| 7 | Referencia de solicitud | RF-05 referencia única legible | Hecho |
+| 8 | Claves alternativas / idempotencia | RN-19 | Parcial |
+| 9 | Auditoría | Historial reconstruible (RN-17) | Falta |
+| 10 | Formularios | Formularios de gestión | Parcial |
+| 11 | Vistas | Bandejas por estado | Hecho |
+| 12 | Roles de seguridad | Solicitante, funcionario, técnico, aprobador, admin | Parcial |
+| 13 | Seguridad por columna | Ocultar notas internas al portal | Falta |
+| 14 | Model-driven App + sitemap | ADR-002 back-office | Falta |
+| 15 | Validación de transiciones en servidor | Invariantes críticas en servidor | Falta |
+| 16 | Flujos Power Automate | Asignación, notificación, vencimiento | Falta |
+| 17 | Variables de entorno / conexiones | ALM | Falta |
+| 18 | Power Pages | Canal externo | Falta |
+| 19 | Canvas App técnico | App 'CaseFlow' creada con primera galería de datos, conectada a Dataverse y primer formulario | Parcial |
+| 20 | Offline | Perfil offline | Falta |
+| 21 | Adjuntos | RF-35 | Falta |
+| 22 | Datos específicos de licencia | al&#95;licensedetails | Pendiente de negocio |
+| 23 | Datos semilla | Request Type, reglas, equipos | Falta |
 
-Las casillas son una lista de seguimiento del trabajo planificado, no una confirmación de su estado actual. Las horas por tarea no incluyen la contingencia.
+### Anotaciones y tipos
 
-### 0 — Preparación
+Sin comentarios clásicos ni hipervínculos en las celdas extraídas.
 
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 6 h · **Con contingencia:** 6,9 h · **Duración:** 0,12 semanas.
+### Estilos observados
 
-- [ ] **0.01 · 4 h** — Revisión de seguridad del modelo: tablas OrgOwned (assignment, resolution, review, statushistory, communicationlog, rule, type) vs. necesidad de acceso por propietario/equipo.
-  - **Entregable:** Decisión de propiedad por tabla.
-- [ ] **0.02 · 2 h** — Scripts de datos semilla: tipo 'Licencia', reglas de asignación, equipos, usuarios y contactos de prueba.
-  - **Entregable:** Scripts reejecutables por entorno.
+| Estilo | Celdas | Formato y color (sin interpretación semántica) |
+|---|---|---|
+| 24 | A1 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 30 | A3, B3, C3 | {"background": {"rgb": "FF333333"}, "bold": true, "fill": "solid", "font&#95;color": {"rgb": "FFFFFFFF"}, "foreground": {"rgb": "FF1F3864"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 36 | A4, B4, A5, B5, A6, B6, A7, B7, A8, B8, A9, B9, A10, B10, A11, B11, A12, B12, A13, B13, A14, B14, A15, B15, A16, B16, A17, B17, A18, B18, A19, A20, B20, A21, B21, A22, B22, A23, B23 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 41 | C4, C5, C6, C7, C11 | {"background": {"rgb": "FFD9E2F3"}, "bold": false, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FFC6EFCE"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 42 | C8, C10, C12, C19, C22 | {"background": {"rgb": "FFFFFFCC"}, "bold": false, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FFFFEB9C"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 43 | C9, C13, C14, C15, C16, C17, C18, C20, C21, C23 | {"background": {"rgb": "FFD9E2F3"}, "bold": false, "fill": "solid", "font&#95;color": null, "foreground": {"rgb": "FFFFC7CE"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 44 | B19 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
 
-### A — Núcleo
+<a id="hoja-3"></a>
 
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 37 h · **Con contingencia:** 42,55 h · **Duración:** 0,71 semanas.
+## 3. Plan de actividades
 
-- [ ] **A.01 · 2 h** — Ajustes al modelo según 0.4: recrear/ajustar tablas, claves alternativas faltantes (`al_assignmentkey`, `al_operationkey`), activar auditoría de tabla si falta.
-  - **Entregable:** Modelo v1.1.
-- [ ] **A.02 · 2 h** — Crear Model-driven App 'CaseFlow Back Office' y sitemap (Solicitudes, Tramitación técnica, Resolución y comunicación, Configuración).
-  - **Entregable:** App publicada en la solución.
-- [ ] **A.03 · 6 h** — Ajustar formularios Main (12 ya existen, 10 subgrids, sin lógica): pestañas por rol, campos de solo lectura por estado, timeline, header.
-  - **Entregable:** Formularios revisados.
-- [ ] **A.04 · 5 h** — Business rules / JS ligero (visibilidad, obligatoriedad por tipo). Solo UX, nunca como control de seguridad.
-  - **Entregable:** Reglas de formulario.
-- [ ] **A.05 · 6 h** — Plugin / Custom API server-side: matriz de transiciones de estado (spec 6.3), invariantes (RN-05, RN-10, RN-11, RN-15), bloqueo de edición post-resolución.
-  - **Entregable:** Assembly de plugin + pasos registrados.
-- [ ] **A.06 · 8 h** — Historial automático de estado y responsable (`al_statushistory`) desde el plugin.
-  - **Entregable:** Registros de historial en cada transición.
-- [ ] **A.07 · 4 h** — Acciones de proceso para el funcionario (Iniciar revisión, Solicitar información, Pasar a decisión) como botones de barra de comandos.
-  - **Entregable:** Botones + Custom APIs.
-- [ ] **A.08 · 4 h** — Ajuste de roles: Technician lee solicitudes/work items a nivel BU (Local) y todas las asignaciones/revisiones (Global); acotar a usuario/equipo; ocultar `al_internalnotes`.
-  - **Entregable:** Roles v1.1 (+ field security profile).
+Visibilidad: `visible`. Rango: `A1:E35`. Combinadas: ninguna.
 
-### B — Automatización
+Filas ocultas: ninguna. Columnas ocultas: ninguna.
 
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 12 h · **Con contingencia:** 13,8 h · **Duración:** 0,23 semanas.
+Reglas de formato condicional (rangos): 0; validaciones: 0; tablas: ninguna.
 
-- [ ] **B.01 · 12 h** — Flujo de asignación inicial (trigger: Submitted; lee `al_assignmentrule`; crea `al_assignment`; bandeja manual + incidencia si no hay regla).
-  - **Entregable:** Flujo en la solución.
+| Fila | A | B | C | D | E |
+|---|---|---|---|---|---|
+| 2 | Total Horas por ACTIVIDAD |  |  |  |  |
+| 4 | Incremento | Alcance | Actividad | Entregable | Esperado (h) |
+| 5 | 0 - Preparación | Núcleo | Revisión de seguridad del modelo: tablas OrgOwned (assignment, resolution, review, statushistory, communicationlog, rule, type) vs. necesidad de acceso por propietario/equipo | Decisión de propiedad por tabla | 4 |
+| 6 | 0 - Preparación | Núcleo | Scripts de datos semilla: tipo 'Licencia', reglas de asignación, equipos, usuarios y contactos de prueba | Scripts reejecutables por entorno | 2 |
+| 7 | A - Núcleo | Núcleo | Ajustes al modelo según 0.4: recrear/ajustar tablas, claves alternativas faltantes (al&#95;assignmentkey, al&#95;operationkey), activar auditoría de tabla si falta | Modelo v1.1 | 2 |
+| 8 | A - Núcleo | Núcleo | Crear Model-driven App 'CaseFlow Back Office' y sitemap (Solicitudes, Tramitación técnica, Resolución y comunicación, Configuración) | App publicada en la solución | 2 |
+| 9 | A - Núcleo | Núcleo | Ajustar formularios Main (12 ya existen, 10 subgrids, sin lógica): pestañas por rol, campos de solo lectura por estado, timeline, header | Formularios revisados | 6 |
+| 10 | A - Núcleo | Núcleo | Business rules / JS ligero (visibilidad, obligatoriedad por tipo). Solo UX, nunca como control de seguridad | Reglas de formulario | 5 |
+| 11 | A - Núcleo | Núcleo | Plugin / Custom API server-side: matriz de transiciones de estado (spec 6.3), invariantes (RN-05, RN-10, RN-11, RN-15), bloqueo de edición post-resolución | Assembly de plugin + pasos registrados | 6 |
+| 12 | A - Núcleo | Núcleo | Historial automático de estado y responsable (al&#95;statushistory) desde el plugin | Registros de historial en cada transición | 8 |
+| 13 | A - Núcleo | Núcleo | Acciones de proceso para el funcionario (Iniciar revisión, Solicitar información, Pasar a decisión) como botones de barra de comandos  | Botones + Custom APIs | 4 |
+| 14 | A - Núcleo | Núcleo | Ajuste de roles: Technician lee solicitudes/work items a nivel BU (Local) y todas las asignaciones/revisiones (Global); acotar a usuario/equipo; ocultar al&#95;internalnotes | Roles v1.1 (+ field security profile) | 4 |
+| 15 | B - Automatización | Núcleo | Flujo de asignación inicial (trigger: Submitted; lee al&#95;assignmentrule; crea al&#95;assignment; bandeja manual + incidencia si no hay regla) | Flujo en la solución | 12 |
+| 16 | C - Portal | Núcleo | Modelo de acceso portal: web roles, table permissions (Contact → Request → tablas hijas), columnas permitidas | Permisos que aíslan por contacto | 8 |
+| 17 | C - Portal | Núcleo | Páginas: mis solicitudes, alta/edición, detalle con estados, responder información | Páginas y formularios | 8 |
+| 18 | C - Portal | Núcleo | Validación cliente + servidor de campos obligatorios (RN-04) y paso Draft→Submitted con referencia | Envío validado | 6 |
+| 19 | C - Portal | Condicional | Adjuntos (RF-35): modelo de archivos, límites, extensiones, antivirus | Adjuntos seguros | 12 |
+| 20 | C - Portal | Núcleo | Seguridad del portal: no exponer notas internas, probar con 2 contactos | Evidencia de aislamiento | 6 |
+| 21 | D - Tramitación técnica | Núcleo | Vista de asignaciones del técnico | Operación atómica | 12 |
+| 22 | D - Tramitación técnica | Núcleo | Crear Work Item y asignar técnico desde la solicitud | Formulario com creación completa | 12 |
+| 23 | D - Tramitación técnica | Núcleo | Revisión: aceptar / devolver con motivo; conserva informe previo | Flujo de revisión | 12 |
+| 24 | D - Tramitación técnica | Núcleo | Reasignación con historial (RF-15) | Historial de asignación | 12 |
+| 25 | E - Resolución | Núcleo | Custom API 'Registrar resolución' (valida aprobador, justificación, bloquea edición, crea al&#95;resolution) o Power Automate | Custom API | 16 |
+| 26 | E - Resolución | Núcleo | Resolución pública en portal (solo al&#95;publicmessage) | Página + permiso por columna | 12 |
+| 27 | F - Móvil/offline | Condicional | Activar Offline Canvas App (dispositivos, tablas, volumen) | Decisión ADR-009 | 16 |
+| 28 | F - Móvil/offline | Condicional | Canvas App del técnico, detalles diseño y datos entre pantallas | App funcional online | 12 |
+| 29 | F - Móvil/offline | Condicional | Perfil offline (tablas, filtros, datos mínimos) | Perfil offline | 8 |
+| 30 | F - Móvil/offline | Condicional | Sincronización: estados pendientes, conflictos, idempotencia (al&#95;clientoperationid) | Manejo de conflictos | 8 |
+| 31 | F - Móvil/offline | Condicional | Pruebas en dispositivos reales (sin red, red intermitente) | Evidencias | 3 |
+| 32 | G - Extensibilidad | Condicional | Tabla de extensión de licencias (al&#95;licensedetails) + formulario de portal | Datos específicos de licencia | 14 |
+| 33 | T - Transversal | Núcleo | Documentación técnica | Docs | 4 |
+| 34 | T - Transversal | Núcleo | Despliegue para muestra a cliente, migración de datos semilla y test finales | Go-live | 12 |
+| 35 |  |  | TOTAL |  | =SUM(E5:E34)<br>Caché: 248 (int) |
 
-### C — Portal
+### Anotaciones y tipos
 
-**Alcance:** Mixto (MVP + condicional) · **Esfuerzo base:** 40 h · **Con contingencia:** 46 h · **Duración:** 0,77 semanas.
+Sin comentarios clásicos ni hipervínculos en las celdas extraídas.
 
-- [ ] **C.01 · 8 h** — Modelo de acceso portal: web roles, table permissions (Contact → Request → tablas hijas), columnas permitidas.
-  - **Entregable:** Permisos que aíslan por contacto.
-- [ ] **C.02 · 8 h** — Páginas: mis solicitudes, alta/edición, detalle con estados, responder información.
-  - **Entregable:** Páginas y formularios.
-- [ ] **C.03 · 6 h** — Validación cliente + servidor de campos obligatorios (RN-04) y paso `Draft` → `Submitted` con referencia.
-  - **Entregable:** Envío validado.
-- [ ] **C.04 · 12 h — Condicional** — Adjuntos (RF-35): modelo de archivos, límites, extensiones, antivirus.
-  - **Entregable:** Adjuntos seguros.
-- [ ] **C.05 · 6 h** — Seguridad del portal: no exponer notas internas, probar con 2 contactos.
-  - **Entregable:** Evidencia de aislamiento.
+### Estilos observados
 
-### D — Tramitación técnica
-
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 48 h · **Con contingencia:** 55,2 h · **Duración:** 0,92 semanas.
-
-- [ ] **D.01 · 12 h** — Vista de asignaciones del técnico.
-  - **Entregable:** Operación atómica.
-- [ ] **D.02 · 12 h** — Crear Work Item y asignar técnico desde la solicitud.
-  - **Entregable:** Formulario con creación completa.
-- [ ] **D.03 · 12 h** — Revisión: aceptar / devolver con motivo; conserva informe previo.
-  - **Entregable:** Flujo de revisión.
-- [ ] **D.04 · 12 h** — Reasignación con historial (RF-15).
-  - **Entregable:** Historial de asignación.
-
-### E — Resolución
-
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 28 h · **Con contingencia:** 32,2 h · **Duración:** 0,54 semanas.
-
-- [ ] **E.01 · 16 h** — Custom API 'Registrar resolución' (valida aprobador, justificación, bloquea edición, crea `al_resolution`) o Power Automate.
-  - **Entregable:** Custom API.
-- [ ] **E.02 · 12 h** — Resolución pública en portal (solo `al_publicmessage`).
-  - **Entregable:** Página + permiso por columna.
-
-### F — Móvil/offline
-
-**Alcance:** Condicional (plan completo) · **Esfuerzo base:** 47 h · **Con contingencia:** 54,05 h · **Duración:** 0,9 semanas.
-
-- [ ] **F.01 · 16 h** — Activar Offline Canvas App (dispositivos, tablas, volumen).
-  - **Entregable:** Decisión ADR-009.
-- [ ] **F.02 · 12 h** — Canvas App del técnico, detalles diseño y datos entre pantallas.
-  - **Entregable:** App funcional online.
-- [ ] **F.03 · 8 h** — Perfil offline (tablas, filtros, datos mínimos).
-  - **Entregable:** Perfil offline.
-- [ ] **F.04 · 8 h** — Sincronización: estados pendientes, conflictos, idempotencia (`al_clientoperationid`).
-  - **Entregable:** Manejo de conflictos.
-- [ ] **F.05 · 3 h** — Pruebas en dispositivos reales (sin red, red intermitente).
-  - **Entregable:** Evidencias.
-
-### G — Extensibilidad
-
-**Alcance:** Condicional (plan completo) · **Esfuerzo base:** 14 h · **Con contingencia:** 16,1 h · **Duración:** 0,27 semanas.
-
-- [ ] **G.01 · 14 h** — Tabla de extensión de licencias (`al_licensedetails`) + formulario de portal.
-  - **Entregable:** Datos específicos de licencia.
-
-### T — Transversal
-
-**Alcance:** Núcleo (MVP) · **Esfuerzo base:** 16 h · **Con contingencia:** 18,4 h · **Duración:** 0,31 semanas.
-
-- [ ] **T.01 · 4 h** — Documentación técnica.
-  - **Entregable:** Docs.
-- [ ] **T.02 · 12 h** — Despliegue para muestra a cliente, migración de datos semilla y test finales.
-  - **Entregable:** Go-live.
-
-## 6. Puntos de alcance que conviene confirmar
-
-Estas observaciones se derivan de contrastar el inventario de estado con las actividades del Excel; no modifican el alcance ni las estimaciones originales.
-
-- **Power Automate:** el inventario menciona asignación, notificación y vencimiento, pero el incremento B únicamente detalla y estima la asignación inicial. No hay tareas independientes para los otros dos flujos.
-- **ALM:** las variables de entorno y las conexiones aparecen como pendientes, sin una actividad independiente ni estimación explícita.
-- **Tramitación técnica:** el entregable de la vista de asignaciones del técnico figura como «Operación atómica». Se conserva literalmente; conviene confirmar su correspondencia con la actividad.
-- **Licencias:** la tabla `al_licensedetails` está pendiente de negocio y se mantiene como alcance condicional.
-
-## 7. Validación de cifras y fuente
-
-- Núcleo: 175 h; condicional: 73 h; total: 248 h.
-- Se han comprobado las 30 actividades y sus subtotales por incremento frente al consolidado.
-- MVP: 175 × 1,15 = 201,25 h; plan completo: 248 × 1,15 = 285,20 h.
-- El total de 4,8 semanas del Excel es el redondeo a una decimal de 4,753333; aquí se muestran 4,75 semanas.
-- Fuente: `CaseFlow_Plan_Siguientes_Pasos (1).xlsx`, hoja `Consolidado`.
-- Adaptación editorial: agrupación por estado e incremento, identificadores de tarea añadidos para seguimiento, redondeo de presentación y corrección tipográfica menor. No se han añadido horas ni modificado estimaciones.
+| Estilo | Celdas | Formato y color (sin interpretación semántica) |
+|---|---|---|
+| 26 | C35 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 30 | A4, B4, C4, D4, E4 | {"background": {"rgb": "FF333333"}, "bold": true, "fill": "solid", "font&#95;color": {"rgb": "FFFFFFFF"}, "foreground": {"rgb": "FF1F3864"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 36 | A5, B5, C5, D5, A6, B6, C6, D6, A7, B7, C7, D7, A8, B8, C8, D8, A9, B9, C9, D9, A10, B10, C10, D10, A11, B11, C11, D11, A12, B12, C12, D12, A13, B13, C13, D13, A14, B14, C14, D14, A15, B15, C15, D15, A16, B16, C16, D16, A17, B17, C17, D17, A18, B18, C18, D18, A19, B19, C19, D19, A20, B20, C20, D20, A21, B21, C21, D21, A22, B22, D22, A23, B23, C23, D23, A24, B24, C24, D24, A25, B25, C25, D25, A26, B26, C26, D26, A27, B27, C27, D27, A28, B28, C28, D28, A29, B29, C29, D29, A30, B30, C30, D30, A31, B31, C31, D31, A32, B32, C32, D32, A33, B33, C33, D33, A34, B34, C34, D34 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 38 | E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E32, E33, E34 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "0.0", "wrap&#95;text": true} |
+| 44 | C22 | {"background": {"rgb": "00000000"}, "bold": false, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": true} |
+| 45 | A2 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": {"theme": "1"}, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "General", "wrap&#95;text": false} |
+| 46 | E35 | {"background": {"rgb": "00000000"}, "bold": true, "fill": null, "font&#95;color": null, "foreground": {"rgb": "00000000"}, "italic": false, "number&#95;format": "#,##0.0", "wrap&#95;text": false} |
