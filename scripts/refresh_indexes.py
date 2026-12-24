@@ -102,11 +102,18 @@ def traceability():
         rules = sorted(set(re.findall(r"\b(?:RN|RF)-\d+\b", text)))
         rule_links = ", ".join(f"[{rule}](../{SPEC})" for rule in rules) or "Pendiente de mapeo RF/RN"
         state = "To Do en backlog; sin prueba de producto ejecutada aquí"
-        if sid == "US-05.2":
-            evidence = "[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), CA-01–03 sin Run IDs concretos"
-            state = "To Do vs activado/probado reportado; KB-C03"
+        if sid in {"US-03.2", "US-03.3"}:
+            artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml)"
+            evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md)"
+            state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); pendiente plugin servidor US-04.1/US-04.2"
         elif epic_num == "05" and path.exists():
-            state = "Spec y JSON observados; despliegue/pruebas no verificados aquí"
+            contract = "[caseflow-epic05.yaml](../contracts/power-automate/caseflow-epic05.yaml)"
+            artifact = contract if artifact == "Pendiente" else f"{artifact} · {contract}"
+            if sid == "US-05.2":
+                evidence = "[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), CA-01–03 sin Run IDs concretos"
+                state = "To Do vs activado/probado reportado; contrato declarativo observado; KB-C03"
+            else:
+                state = "Spec, JSON y contrato declarativo observados; despliegue/pruebas no verificados aquí"
         elif path.exists():
             state = "Spec borrador SDD observada; artefacto/despliegue/pruebas pendientes"
         deps = ", ".join(story["dependencies"]) or "Sin dependencia interna en backlog"
