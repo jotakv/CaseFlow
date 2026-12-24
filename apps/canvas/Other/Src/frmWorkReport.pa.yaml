@@ -1,0 +1,1598 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  frmWorkReport:
+    Properties:
+      Fill: =RGBA(244, 246, 248, 1)
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |-
+        =If(
+            !IsBlank(varSelectedWorkItem),
+            Set(
+                varSelectedWorkItem,
+                LookUp('Work Items', 'Work Item' = varSelectedWorkItem.'Work Item')
+            )
+        );
+        Set(
+            varCurrentReport,
+            If(
+                !IsBlank(varSelectedWorkItem),
+                First(
+                    Sort(
+                        Filter(
+                            'Work Reports',
+                            'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
+                        ),
+                        'Version Number (al_versionnumber)',
+                        SortOrder.Descending
+                    )
+                )
+            )
+        );
+        Set(
+            varRequest,
+            If(
+                !IsBlank(varSelectedWorkItem.Request),
+                LookUp(Requests, Request = varSelectedWorkItem.Request.Request)
+            )
+        );
+        With(
+            {
+                lastSentId: If(
+                    !IsBlank(varSelectedWorkItem),
+                    First(
+                        Sort(
+                            Filter(
+                                'Work Reports',
+                                'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item',
+                                !IsBlank('Submitted On')
+                            ),
+                            'Version Number (al_versionnumber)',
+                            SortOrder.Descending
+                        )
+                    ).'Work Report'
+                )
+            },
+            Set(
+                varLastReview,
+                If(
+                    !IsBlank(lastSentId),
+                    First(
+                        Sort(
+                            Filter(Reviews, 'Work Report'.'Work Report' = lastSentId),
+                            'Created On',
+                            SortOrder.Descending
+                        )
+                    )
+                )
+            )
+        );
+        Reset(txtRptName);
+        Reset(txtRptSummary);
+        Reset(txtRptFindings);
+        Reset(txtRptRecommendation);
+        Reset(drpRptResult);
+        UpdateContext({locBusy: false, locNameAttempted: false, locSubmitAttempted: false, locTaskRetry: false, locOpId: Text(GUID())})
+    Children:
+      - conRptRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 246, 248, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width
+          Children:
+            - cmpRptNav:
+                Control: CanvasComponent
+                ComponentName: cmpNavBar
+                Properties:
+                  ActiveTab: ="Assignments"
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =64
+                  LayoutMinHeight: =64
+                  LayoutMinWidth: =320
+                  OnAssignmentsSelect: =Navigate(scrMyTasks, ScreenTransition.None)
+                  OnLogoutSelect: =Exit(true)
+                  OnUserSelect: =Navigate(scrUserProfile, ScreenTransition.None)
+                  Title: =nfTxt.appTitle
+                  Width: =Parent.Width
+            - conRptContent:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(conRptRoot.Width >= 900, 48, 32) + 44 + 16 + If(conRptReturned.Visible, conRptReturned.Height + 16, 0) + If(IsBlank(varSelectedWorkItem), conRptNoTask.Height, conRptBody.Height) + If(conRptHistory.Visible, 16 + conRptHistory.Height, 0)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =If(conRptRoot.Width >= 900, 24, 16)
+                  PaddingLeft: =If(conRptRoot.Width >= 900, 24, 16)
+                  PaddingRight: =If(conRptRoot.Width >= 900, 24, 16)
+                  PaddingTop: =If(conRptRoot.Width >= 900, 24, 16)
+                Children:
+                  - conRptHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - btnRptBack:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: =nfTxt.backToAssignments
+                              AlignInContainer: =AlignInContainer.Center
+                              Appearance: =ButtonAppearance.Secondary
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =44
+                              Layout: =ButtonLayout.TextOnly
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =112
+                              OnSelect: =Navigate(scrMyTasks, ScreenTransition.UnCover)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =14
+                              Text: =nfTxt.back
+                              Width: =112
+                        - lblRptTitle:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =nfTxt.workReport
+                              AlignInContainer: =AlignInContainer.Center
+                              Color: =RGBA(0, 18, 107, 1)
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Bold
+                              Height: =44
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =24
+                              Text: =nfTxt.workReport
+                              Wrap: =false
+                  - conRptReturned:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(229, 152, 152, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(253, 236, 236, 1)
+                        FillPortions: =0
+                        Height: =12 + 22 + 6 + lblRptRetReason.Height + If(lblRptRetComments.Visible, 6 + lblRptRetComments.Height, 0) + 6 + 18 + 12
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =6
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =12
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =12
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!IsBlank(varSelectedWorkItem) && !IsBlank(varLastReview) && (varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.Returned || varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.'In Progress')
+                      Children:
+                        - lblRptRetTitle:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(155, 28, 28, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =16
+                              Text: =nfTxt.returnedForCorrection
+                              Wrap: =false
+                        - lblRptRetReason:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =RGBA(50, 49, 48, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =nfTxt.reasonPrefix & Coalesce(Trim(varLastReview.'Return Reason'), nfTxt.noReason)
+                        - lblRptRetComments:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =RGBA(50, 49, 48, 1)
+                              Font: =Font.'Open Sans'
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =nfTxt.commentsPrefix & varLastReview.Comments
+                              Visible: =!IsBlank(Trim(varLastReview.Comments))
+                        - lblRptRetMeta:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(102, 102, 102, 1)
+                              Font: =Font.'Open Sans'
+                              Height: =18
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =nfTxt.reviewedBy & Coalesce(varLastReview.'Reviewer User'.'Full Name', nfTxt.reviewer) & nfTxt.onSep & Text(Coalesce(varLastReview.'Reviewed On', varLastReview.'Created On'), DateTimeFormat.ShortDateTime)
+                              Wrap: =false
+                  - conRptNoTask:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(225, 229, 235, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =16 + 24 + 8 + lblRptNoTaskHint.Height + 16
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =16
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =16
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =IsBlank(varSelectedWorkItem)
+                      Children:
+                        - lblRptNoTask:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =nfTxt.noTaskSelected
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =24
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =16
+                              Text: =nfTxt.noTaskSelected
+                              Wrap: =false
+                        - lblRptNoTaskHint:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =RGBA(50, 49, 48, 1)
+                              Font: =Font.'Open Sans'
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =nfTxt.noTaskHint
+                  - conRptBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(conRptRoot.Width >= 900, Max(conRptTaskCard.Height, conRptReportCard.Height), conRptTaskCard.Height + 16 + conRptReportCard.Height)
+                        LayoutDirection: =If(conRptRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =!IsBlank(varSelectedWorkItem)
+                      Children:
+                        - conRptTaskCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderColor: =RGBA(225, 229, 235, 1)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =If(conRptRoot.Width >= 900, 32, 24) + 28 + 12 + lblRptTaskName.Height + 12 + 28 + 12 + conRptDescField.Height + 12 + 44 + If(conRptRequest.Visible, 12 + conRptRequest.Height, 0) + If(lblRptVersion.Visible, 12 + 18, 0) + If(conRptHint.Visible, 12 + conRptHint.Height, 0)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =12
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingLeft: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingRight: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingTop: =If(conRptRoot.Width >= 900, 16, 12)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =If(conRptRoot.Width >= 900, Max(300, (Parent.Width - 16) / 3), Parent.Width)
+                            Children:
+                              - lblRptTaskHeading:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =nfTxt.taskDetails
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =RGBA(0, 18, 107, 1)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =28
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =18
+                                    Text: =nfTxt.taskDetails
+                                    Wrap: =false
+                              - lblRptTaskName:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =nfTxt.taskNamePrefix & Self.Text
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =RGBA(0, 18, 107, 1)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =16
+                                    Text: =Coalesce(varSelectedWorkItem.Name, nfTxt.untitledTask)
+                              - conRptBadges:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =28
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =8
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - bdgRptStatus:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.statusPrefix & Self.Text
+                                          Align: =Align.Center
+                                          AlignInContainer: =AlignInContainer.Center
+                                          Color: |-
+                                            =Switch(
+                                                varSelectedWorkItem.'Work Item Status',
+                                                'Work Item Status'.Assigned, RGBA(0, 18, 107, 1),
+                                                'Work Item Status'.'In Progress', RGBA(122, 89, 0, 1),
+                                                'Work Item Status'.Returned, RGBA(155, 28, 28, 1),
+                                                'Work Item Status'.Submitted, RGBA(31, 94, 38, 1),
+                                                'Work Item Status'.Accepted, RGBA(31, 94, 38, 1),
+                                                RGBA(68, 68, 68, 1)
+                                            )
+                                          Fill: |-
+                                            =Switch(
+                                                varSelectedWorkItem.'Work Item Status',
+                                                'Work Item Status'.Assigned, RGBA(230, 236, 255, 1),
+                                                'Work Item Status'.'In Progress', RGBA(255, 243, 205, 1),
+                                                'Work Item Status'.Returned, RGBA(253, 226, 226, 1),
+                                                'Work Item Status'.Submitted, RGBA(225, 242, 214, 1),
+                                                'Work Item Status'.Accepted, RGBA(225, 242, 214, 1),
+                                                RGBA(240, 240, 240, 1)
+                                            )
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =28
+                                          LayoutMinWidth: =110
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =12
+                                          RadiusBottomRight: =12
+                                          RadiusTopLeft: =12
+                                          RadiusTopRight: =12
+                                          Size: =12
+                                          Text: =Coalesce(Text(varSelectedWorkItem.'Work Item Status'), nfTxt.noStatus)
+                                          Width: =110
+                                          Wrap: =false
+                                    - bdgRptPriority:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          Align: =Align.Center
+                                          AlignInContainer: =AlignInContainer.Center
+                                          Color: |-
+                                            =Switch(
+                                                Text(varSelectedWorkItem.Priority),
+                                                "Low", RGBA(68, 68, 68, 1),
+                                                "Normal", RGBA(0, 18, 107, 1),
+                                                "High", RGBA(154, 52, 18, 1),
+                                                "Urgent", RGBA(255, 255, 255, 1),
+                                                RGBA(68, 68, 68, 1)
+                                            )
+                                          Fill: |-
+                                            =Switch(
+                                                Text(varSelectedWorkItem.Priority),
+                                                "Low", RGBA(240, 240, 240, 1),
+                                                "Normal", RGBA(230, 236, 255, 1),
+                                                "High", RGBA(255, 237, 213, 1),
+                                                "Urgent", RGBA(180, 35, 24, 1),
+                                                RGBA(240, 240, 240, 1)
+                                            )
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =28
+                                          LayoutMinWidth: =140
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =12
+                                          RadiusBottomRight: =12
+                                          RadiusTopLeft: =12
+                                          RadiusTopRight: =12
+                                          Size: =12
+                                          Text: =nfTxt.priorityPrefix & Text(varSelectedWorkItem.Priority)
+                                          Visible: =!IsBlank(varSelectedWorkItem.Priority)
+                                          Width: =140
+                                          Wrap: =false
+                              - conRptDescField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =18 + 4 + lblRptDescValue.Height
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptDescLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.description
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.description
+                                          Wrap: =false
+                                    - lblRptDescValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.descriptionPrefix & Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          AutoHeight: =true
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Font: =Font.'Open Sans'
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =14
+                                          Text: =If(IsBlank(varSelectedWorkItem.Description), nfTxt.noDescription, varSelectedWorkItem.Description)
+                              - conRptDueField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =44
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptDueLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.dueOn
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.dueOn
+                                          Wrap: =false
+                                    - lblRptDueValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.dueOnPrefix & Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =22
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =14
+                                          Text: =If(IsBlank(varSelectedWorkItem.'Due On'), nfTxt.noDueDate, Text(varSelectedWorkItem.'Due On', DateTimeFormat.ShortDate))
+                                          Wrap: =false
+                              - conRptRequest:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(225, 229, 235, 1)
+                                    BorderThickness: =1
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(248, 249, 251, 1)
+                                    FillPortions: =0
+                                    Height: =12 + 18 + 4 + lblRptReqNumber.Height + 4 + lblRptReqSubject.Height + 4 + 18 + If(lblRptReqDesc.Visible, 4 + lblRptReqDesc.Height, 0) + 12
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Visible: =!IsBlank(varRequest)
+                                  Children:
+                                    - lblRptReqHeading:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.request
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: =nfTxt.requestCaps
+                                          Wrap: =false
+                                    - lblRptReqNumber:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.requestPrefix & Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          AutoHeight: =true
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =14
+                                          Text: =Coalesce(varRequest.'Request Number', nfTxt.noNumber) & If(IsBlank(varRequest.'Request Type'), "", " · " & varRequest.'Request Type'.Name)
+                                    - lblRptReqSubject:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.subjectPrefix & Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          AutoHeight: =true
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Font: =Font.'Open Sans'
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =14
+                                          Text: =Coalesce(varRequest.Name, nfTxt.noSubject)
+                                    - lblRptReqMeta:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.priorityPrefix & Coalesce(Text(varRequest.Priority), "—") & If(IsBlank(varRequest.'Received On'), "", nfTxt.receivedSep & Text(varRequest.'Received On', DateTimeFormat.ShortDate))
+                                          Wrap: =false
+                                    - lblRptReqDesc:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.requestDescPrefix & Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          AutoHeight: =true
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Font: =Font.'Open Sans'
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =13
+                                          Text: =varRequest.Description
+                                          Visible: =!IsBlank(Trim(varRequest.Description))
+                              - lblRptVersion:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =RGBA(102, 102, 102, 1)
+                                    Font: =Font.'Open Sans'
+                                    Height: =18
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =nfTxt.reportVersionPrefix & varCurrentReport.'Version Number (al_versionnumber)' & " · " & Text(varCurrentReport.'Report Status')
+                                    Visible: =!IsBlank(varCurrentReport)
+                                    Wrap: =false
+                              - conRptHint:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(230, 236, 255, 1)
+                                    FillPortions: =0
+                                    Height: =12 + lblRptHint.Height + 8 + 44 + 12
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =8
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Visible: =varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.Assigned || varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.Returned
+                                  Children:
+                                    - lblRptHint:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          AutoHeight: =true
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =14
+                                          Text: =nfTxt.startHint
+                                    - btnRptStart:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.startThisTask
+                                          AlignInContainer: =AlignInContainer.Start
+                                          BasePaletteColor: =RGBA(141, 198, 63, 1)
+                                          Color: =RGBA(255, 255, 255, 1)
+                                          DisplayMode: =If(locBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =120
+                                          OnSelect: |-
+                                            =UpdateContext({locBusy: true});
+                                            UpdateContext(
+                                                {
+                                                    locStarted: IfError(
+                                                        Patch(
+                                                            'Work Items',
+                                                            varSelectedWorkItem,
+                                                            {
+                                                                'Work Item Status': 'Work Item Status'.'In Progress',
+                                                                'Started On': Coalesce(varSelectedWorkItem.'Started On', Now())
+                                                            }
+                                                        ),
+                                                        Notify(
+                                                            nfTxt.errStart & FirstError.Message,
+                                                            NotificationType.Error,
+                                                            5000
+                                                        );
+                                                        Blank()
+                                                    )
+                                                }
+                                            );
+                                            If(
+                                                !IsBlank(locStarted),
+                                                Set(varSelectedWorkItem, locStarted);
+                                                Notify(
+                                                    nfTxt.okStarted,
+                                                    NotificationType.Success,
+                                                    3000
+                                                );
+                                                Refresh('Work Items');
+                                                Refresh(Assignments)
+                                            );
+                                            UpdateContext({locBusy: false})
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =14
+                                          Text: =nfTxt.start
+                                          Width: =120
+                        - conRptReportCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderColor: =RGBA(225, 229, 235, 1)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =If(conRptRoot.Width >= 900, 32, 24) + 28 + 12 + conRptNameField.Height + 12 + conRptSummaryField.Height + 12 + conRptFindingsField.Height + 12 + 142 + 12 + conRptResultField.Height + If(lblRptGateNote.Visible, 12 + lblRptGateNote.Height, 0) + 12 + conRptActions.Height
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =12
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingLeft: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingRight: =If(conRptRoot.Width >= 900, 16, 12)
+                              PaddingTop: =If(conRptRoot.Width >= 900, 16, 12)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =If(conRptRoot.Width >= 900, Parent.Width - 16 - conRptTaskCard.Width, Parent.Width)
+                            Children:
+                              - lblRptReportHeading:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =nfTxt.report
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =RGBA(0, 18, 107, 1)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =28
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =18
+                                    Text: =nfTxt.report
+                                    Wrap: =false
+                              - conRptNameField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =18 + 4 + 44 + If(lblRptNameError.Visible, 4 + 18, 0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptNameLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.nameRequiredAcc
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.nameLabel
+                                          Wrap: =false
+                                    - txtRptName:
+                                        Control: ModernTextInput@1.1.4
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.reportNameRequiredAcc
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Appearance: =Appearance.Outline
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Default: =varCurrentReport.Name
+                                          Font: =Font.'Open Sans'
+                                          Height: =44
+                                          LayoutMinWidth: =0
+                                          MaxLength: =DataSourceInfo([@'Work Reports'], DataSourceInfo.MaxLength, al_name)
+                                          Placeholder: =nfTxt.reportName
+                                          Required: =true
+                                          ValidationState: =If(locNameAttempted && IsBlank(Trim(Self.Text)), ValidationState.Error, ValidationState.None)
+                                    - lblRptNameError:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.errNameRequired
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(168, 0, 0, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.errNameRequired
+                                          Visible: =locNameAttempted && IsBlank(Trim(txtRptName.Text))
+                                          Wrap: =false
+                              - conRptSummaryField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =66 + If(lblRptSummaryError.Visible, 4 + 18, 0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptSummaryLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.summaryAcc
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.summaryLabel
+                                          Wrap: =false
+                                    - txtRptSummary:
+                                        Control: ModernTextInput@1.1.4
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.summary
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Appearance: =Appearance.Outline
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Default: =varCurrentReport.Summary
+                                          Font: =Font.'Open Sans'
+                                          Height: =44
+                                          LayoutMinWidth: =0
+                                          MaxLength: =DataSourceInfo([@'Work Reports'], DataSourceInfo.MaxLength, al_summary)
+                                          Placeholder: =nfTxt.summaryPlaceholder
+                                          ValidationState: =If(locSubmitAttempted && IsBlank(Trim(txtRptSummary.Text)), ValidationState.Error, ValidationState.None)
+                                    - lblRptSummaryError:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.errSummary
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(168, 0, 0, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.errSummary
+                                          Visible: =locSubmitAttempted && IsBlank(Trim(txtRptSummary.Text))
+                                          Wrap: =false
+                              - conRptFindingsField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =142 + If(lblRptFindingsError.Visible, 4 + 18, 0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptFindingsLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.findingsAcc
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.findingsLabel
+                                          Wrap: =false
+                                    - txtRptFindings:
+                                        Control: ModernTextInput@1.1.4
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.findings
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Appearance: =Appearance.Outline
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Default: =varCurrentReport.Findings
+                                          Font: =Font.'Open Sans'
+                                          Height: =120
+                                          LayoutMinWidth: =0
+                                          Placeholder: =nfTxt.findingsPlaceholder
+                                          Type: =TextInputType.Multiline
+                                          ValidationState: =If(locSubmitAttempted && IsBlank(Trim(txtRptFindings.Text)), ValidationState.Error, ValidationState.None)
+                                    - lblRptFindingsError:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.errFindings
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(168, 0, 0, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.errFindings
+                                          Visible: =locSubmitAttempted && IsBlank(Trim(txtRptFindings.Text))
+                                          Wrap: =false
+                              - conRptRecommendationField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =142
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptRecommendationLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.recommendation
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.recommendation
+                                          Wrap: =false
+                                    - txtRptRecommendation:
+                                        Control: ModernTextInput@1.1.4
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.recommendation
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Appearance: =Appearance.Outline
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Default: =varCurrentReport.Recommendation
+                                          Font: =Font.'Open Sans'
+                                          Height: =120
+                                          LayoutMinWidth: =0
+                                          Placeholder: =nfTxt.recommendationPlaceholder
+                                          Type: =TextInputType.Multiline
+                              - conRptResultField:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =66 + If(lblRptResultError.Visible, 4 + 18, 0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblRptResultLabel:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.resultAcc
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.resultLabel
+                                          Wrap: =false
+                                    - drpRptResult:
+                                        Control: ModernDropdown@1.0.4
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.result
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Appearance: =Appearance.Outline
+                                          Color: =RGBA(50, 49, 48, 1)
+                                          Default: =LookUp(Choices('Work Result'), Value = varCurrentReport.Result)
+                                          Font: =Font.'Open Sans'
+                                          Height: =44
+                                          ItemDisplayText: =ThisItem.Value
+                                          Items: =Choices('Work Result')
+                                          LayoutMinWidth: =0
+                                    - lblRptResultError:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.errResult
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(168, 0, 0, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =18
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.errResult
+                                          Visible: =locSubmitAttempted && IsBlank(drpRptResult.Selected)
+                                          Wrap: =false
+                              - lblRptGateNote:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =RGBA(102, 102, 102, 1)
+                                    Font: =Font.'Open Sans'
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =If(conRptHint.Visible, nfTxt.startHint, nfTxt.gateNote)
+                                    Visible: =varSelectedWorkItem.'Work Item Status' <> 'Work Item Status'.'In Progress'
+                              - conRptActions:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =If(conRptRoot.Width >= 900, 44, 100)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =If(conRptRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                                    LayoutGap: =12
+                                    LayoutJustifyContent: =If(conRptRoot.Width >= 900, LayoutJustifyContent.End, LayoutJustifyContent.Start)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - btnRptSaveDraft:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.saveDraft
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          BasePaletteColor: =RGBA(0, 18, 107, 1)
+                                          Color: =RGBA(255, 255, 255, 1)
+                                          DisplayMode: =If(!IsBlank(varSelectedWorkItem) && varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.'In Progress' && !locBusy && !locTaskRetry, DisplayMode.Edit, DisplayMode.Disabled)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =140
+                                          OnSelect: |-
+                                            =If(
+                                                IsBlank(Trim(txtRptName.Text)),
+                                                UpdateContext({locNameAttempted: true});
+                                                Notify(nfTxt.errNameRequired, NotificationType.Warning, 3000),
+                                                UpdateContext({locBusy: true, locNameAttempted: false});
+                                                UpdateContext(
+                                                    {
+                                                        locSaved: IfError(
+                                                            If(
+                                                                !IsBlank(varCurrentReport) && varCurrentReport.'Report Status' = 'Report Status'.Draft,
+                                                                Patch(
+                                                                    'Work Reports',
+                                                                    varCurrentReport,
+                                                                    {
+                                                                        Name: txtRptName.Text,
+                                                                        Summary: txtRptSummary.Text,
+                                                                        Findings: txtRptFindings.Text,
+                                                                        Recommendation: txtRptRecommendation.Text,
+                                                                        Result: drpRptResult.Selected.Value
+                                                                    }
+                                                                ),
+                                                                Coalesce(
+                                                                    LookUp('Work Reports', 'Client Operation ID' = locOpId),
+                                                                    Patch(
+                                                                        'Work Reports',
+                                                                        Defaults('Work Reports'),
+                                                                        {
+                                                                            Name: txtRptName.Text,
+                                                                            Summary: txtRptSummary.Text,
+                                                                            Findings: txtRptFindings.Text,
+                                                                            Recommendation: txtRptRecommendation.Text,
+                                                                            Result: drpRptResult.Selected.Value,
+                                                                            'Report Status': 'Report Status'.Draft,
+                                                                            'Work Item': varSelectedWorkItem,
+                                                                            'Author User': nfCurrentUser,
+                                                                            'Version Number (al_versionnumber)': Coalesce(
+                                                                                Max(
+                                                                                    Filter(
+                                                                                        'Work Reports',
+                                                                                        'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
+                                                                                    ),
+                                                                                    ThisRecord.'Version Number (al_versionnumber)'
+                                                                                ),
+                                                                                0
+                                                                            ) + 1,
+                                                                            'Supersedes Report': varCurrentReport,
+                                                                            'Client Operation ID': locOpId
+                                                                        }
+                                                                    )
+                                                                )
+                                                            ),
+                                                            Notify(
+                                                                nfTxt.errSaveDraft & FirstError.Message,
+                                                                NotificationType.Error,
+                                                                5000
+                                                            );
+                                                            Blank()
+                                                        )
+                                                    }
+                                                );
+                                                If(
+                                                    !IsBlank(locSaved),
+                                                    Set(varCurrentReport, locSaved);
+                                                    UpdateContext({locOpId: Text(GUID())});
+                                                    UpdateContext({locTaskRetry: false});
+                                                    Notify(
+                                                        nfTxt.okDraft,
+                                                        NotificationType.Success,
+                                                        3000
+                                                    )
+                                                );
+                                                UpdateContext({locBusy: false})
+                                            )
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =14
+                                          Text: =nfTxt.saveDraft
+                                          Width: =If(conRptRoot.Width >= 900, 140, Parent.Width)
+                                    - btnRptSubmit:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: =nfTxt.submitReport
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          BasePaletteColor: =RGBA(141, 198, 63, 1)
+                                          Color: =RGBA(255, 255, 255, 1)
+                                          DisplayMode: =If(!IsBlank(varSelectedWorkItem) && varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.'In Progress' && !locBusy, DisplayMode.Edit, DisplayMode.Disabled)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =160
+                                          OnSelect: |-
+                                            =If(
+                                                !locTaskRetry && (
+                                                    IsBlank(Trim(txtRptName.Text)) ||
+                                                    IsBlank(Trim(txtRptSummary.Text)) ||
+                                                    IsBlank(Trim(txtRptFindings.Text)) ||
+                                                    IsBlank(drpRptResult.Selected)
+                                                ),
+                                                UpdateContext({locNameAttempted: true, locSubmitAttempted: true});
+                                                Notify(
+                                                    nfTxt.errRequiredFields,
+                                                    NotificationType.Warning,
+                                                    4000
+                                                ),
+                                                UpdateContext({locBusy: true, locNameAttempted: false, locSubmitAttempted: false});
+                                                // 1. Report: reuse the submitted report on retry, submit the current draft, or create a new version
+                                                UpdateContext(
+                                                    {
+                                                        locSubmitted: If(
+                                                            locTaskRetry,
+                                                            varCurrentReport,
+                                                            IfError(
+                                                                If(
+                                                                    !IsBlank(varCurrentReport) && varCurrentReport.'Report Status' = 'Report Status'.Draft,
+                                                                    Patch(
+                                                                        'Work Reports',
+                                                                        varCurrentReport,
+                                                                        {
+                                                                            Name: txtRptName.Text,
+                                                                            Summary: txtRptSummary.Text,
+                                                                            Findings: txtRptFindings.Text,
+                                                                            Recommendation: txtRptRecommendation.Text,
+                                                                            Result: drpRptResult.Selected.Value,
+                                                                            'Report Status': 'Report Status'.Submitted,
+                                                                            'Submitted On': Now()
+                                                                        }
+                                                                    ),
+                                                                    Coalesce(
+                                                                        LookUp('Work Reports', 'Client Operation ID' = locOpId),
+                                                                        Patch(
+                                                                            'Work Reports',
+                                                                            Defaults('Work Reports'),
+                                                                            {
+                                                                                Name: txtRptName.Text,
+                                                                                Summary: txtRptSummary.Text,
+                                                                                Findings: txtRptFindings.Text,
+                                                                                Recommendation: txtRptRecommendation.Text,
+                                                                                Result: drpRptResult.Selected.Value,
+                                                                                'Report Status': 'Report Status'.Submitted,
+                                                                                'Submitted On': Now(),
+                                                                                'Work Item': varSelectedWorkItem,
+                                                                                'Author User': nfCurrentUser,
+                                                                                'Version Number (al_versionnumber)': Coalesce(
+                                                                                    Max(
+                                                                                        Filter(
+                                                                                            'Work Reports',
+                                                                                            'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
+                                                                                        ),
+                                                                                        ThisRecord.'Version Number (al_versionnumber)'
+                                                                                    ),
+                                                                                    0
+                                                                                ) + 1,
+                                                                                'Supersedes Report': varCurrentReport,
+                                                                                'Client Operation ID': locOpId
+                                                                            }
+                                                                        )
+                                                                    )
+                                                                ),
+                                                                Notify(
+                                                                    nfTxt.errSubmit & FirstError.Message,
+                                                                    NotificationType.Error,
+                                                                    5000
+                                                                );
+                                                                Blank()
+                                                            )
+                                                        )
+                                                    }
+                                                );
+                                                If(
+                                                    !IsBlank(locSubmitted),
+                                                    Set(varCurrentReport, locSubmitted);
+                                                    UpdateContext({locOpId: Text(GUID())});
+                                                    // 2. Mark the previous submitted version as Superseded (idempotent)
+                                                    With(
+                                                        {
+                                                            prevReport: If(
+                                                                !IsBlank(locSubmitted.'Supersedes Report'),
+                                                                LookUp(
+                                                                    'Work Reports',
+                                                                    'Work Report' = locSubmitted.'Supersedes Report'.'Work Report'
+                                                                )
+                                                            )
+                                                        },
+                                                        If(
+                                                            !IsBlank(prevReport) && prevReport.'Report Status' = 'Report Status'.Submitted,
+                                                            IfError(
+                                                                Patch(
+                                                                    'Work Reports',
+                                                                    prevReport,
+                                                                    {'Report Status': 'Report Status'.Superseded}
+                                                                ),
+                                                                Notify(
+                                                                    nfTxt.errSupersede & FirstError.Message,
+                                                                    NotificationType.Warning,
+                                                                    5000
+                                                                );
+                                                                Blank()
+                                                            )
+                                                        )
+                                                    );
+                                                    // 3. Work item: move to Submitted
+                                                    UpdateContext(
+                                                        {
+                                                            locTaskUpdated: IfError(
+                                                                Patch(
+                                                                    'Work Items',
+                                                                    varSelectedWorkItem,
+                                                                    {
+                                                                        'Work Item Status': 'Work Item Status'.Submitted,
+                                                                        'Submitted On': Now()
+                                                                    }
+                                                                ),
+                                                                Notify(
+                                                                    nfTxt.errTaskUpdate & FirstError.Message & nfTxt.retryHint,
+                                                                    NotificationType.Error,
+                                                                    6000
+                                                                );
+                                                                Blank()
+                                                            )
+                                                        }
+                                                    );
+                                                    If(
+                                                        !IsBlank(locTaskUpdated),
+                                                        Set(varSelectedWorkItem, locTaskUpdated);
+                                                        Notify(
+                                                            nfTxt.okSubmitted,
+                                                            NotificationType.Success,
+                                                            3000
+                                                        );
+                                                        Refresh('Work Items');
+                                                        Refresh(Assignments);
+                                                        Refresh('Work Reports');
+                                                        Set(varCurrentReport, Blank());
+                                                        UpdateContext({locBusy: false, locTaskRetry: false});
+                                                        Navigate(scrMyTasks, ScreenTransition.Fade),
+                                                        UpdateContext({locTaskRetry: true})
+                                                    )
+                                                );
+                                                UpdateContext({locBusy: false})
+                                            )
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =14
+                                          Text: =If(locTaskRetry, nfTxt.retryTaskUpdate, nfTxt.submitReport)
+                                          Width: =If(conRptRoot.Width >= 900, 160, Parent.Width)
+                  - conRptHistory:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(225, 229, 235, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =If(conRptRoot.Width >= 900, 32, 24) + 28 + 8 + galRptHistory.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =If(conRptRoot.Width >= 900, 16, 12)
+                        PaddingLeft: =If(conRptRoot.Width >= 900, 16, 12)
+                        PaddingRight: =If(conRptRoot.Width >= 900, 16, 12)
+                        PaddingTop: =If(conRptRoot.Width >= 900, 16, 12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!IsBlank(varSelectedWorkItem) && !IsBlank(varCurrentReport)
+                      Children:
+                        - lblRptHistHeading:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =28
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =nfTxt.reportHistory
+                              Wrap: =false
+                        - galRptHistory:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: =nfTxt.reportVersions
+                              FillPortions: =0
+                              Height: =Max(1, Min(Self.AllItemsCount, 5)) * 72
+                              Items: |-
+                                =Sort(
+                                    Filter(
+                                        'Work Reports',
+                                        'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
+                                    ),
+                                    'Version Number (al_versionnumber)',
+                                    SortOrder.Descending
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TabIndex: =0
+                              TemplateSize: =72
+                            Children:
+                              - lblRptHistVersion:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Color: =RGBA(17, 24, 39, 1)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =nfTxt.versionPrefix & ThisItem.'Version Number (al_versionnumber)' & If(IsBlank(ThisItem.Name), "", " · " & ThisItem.Name)
+                                    Width: =Parent.TemplateWidth - 140
+                                    Wrap: =false
+                                    X: =4
+                                    Y: =8
+                              - bdgRptHistStatus:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =nfTxt.statusPrefix & Self.Text
+                                    Align: =Align.Center
+                                    Color: |-
+                                      =Switch(
+                                          Text(ThisItem.'Report Status'),
+                                          "Draft", RGBA(68, 68, 68, 1),
+                                          "Submitted", RGBA(0, 18, 107, 1),
+                                          "Accepted", RGBA(31, 94, 38, 1),
+                                          "Superseded", RGBA(122, 89, 0, 1),
+                                          RGBA(68, 68, 68, 1)
+                                      )
+                                    Fill: |-
+                                      =Switch(
+                                          Text(ThisItem.'Report Status'),
+                                          "Draft", RGBA(240, 240, 240, 1),
+                                          "Submitted", RGBA(230, 236, 255, 1),
+                                          "Accepted", RGBA(225, 242, 214, 1),
+                                          "Superseded", RGBA(255, 243, 205, 1),
+                                          RGBA(240, 240, 240, 1)
+                                      )
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =24
+                                    PaddingBottom: =0
+                                    PaddingLeft: =8
+                                    PaddingRight: =8
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =12
+                                    Text: =Text(ThisItem.'Report Status')
+                                    Width: =112
+                                    Wrap: =false
+                                    X: =Parent.TemplateWidth - 116
+                                    Y: =8
+                              - lblRptHistMeta:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Color: =RGBA(102, 102, 102, 1)
+                                    Font: =Font.'Open Sans'
+                                    Height: =18
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =If(IsBlank(ThisItem.'Submitted On'), nfTxt.notSubmitted, nfTxt.submittedPrefix & Text(ThisItem.'Submitted On', DateTimeFormat.ShortDateTime)) & If(IsBlank(ThisItem.Result), "", nfTxt.resultSep & Text(ThisItem.Result))
+                                    Width: =Parent.TemplateWidth - 8
+                                    Wrap: =false
+                                    X: =4
+                                    Y: =32
+                              - lblRptHistReview:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Color: =RGBA(155, 28, 28, 1)
+                                    Font: =Font.'Open Sans'
+                                    Height: =18
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: |-
+                                      =With(
+                                          {rev: First(Sort(Filter(Reviews, 'Work Report'.'Work Report' = ThisItem.'Work Report'), 'Created On', SortOrder.Descending))},
+                                          If(
+                                              IsBlank(rev),
+                                              "",
+                                              nfTxt.reviewPrefix & Text(rev.'Review Decision') & If(IsBlank(Trim(rev.'Return Reason')), "", " — " & rev.'Return Reason')
+                                          )
+                                      )
+                                    Width: =Parent.TemplateWidth - 8
+                                    Wrap: =false
+                                    X: =4
+                                    Y: =50
+                              - rectRptHistDivider:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =RGBA(225, 229, 235, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - 1

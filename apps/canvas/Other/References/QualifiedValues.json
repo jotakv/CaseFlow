@@ -1,0 +1,80 @@
+{
+  "QualifiedValues": [
+    {
+      "Kind": "default.cds_al_workitem_forms",
+      "Namespace": "Work Items (Formularios)",
+      "Values": {
+        "CaseFlow Work Item Main": "865a4daa-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "57799b20-e655-4372-a0bf-ceef58ef4b44"
+      }
+    },
+    {
+      "Kind": "default.cds_al_request_forms",
+      "Namespace": "Requests (Formularios)",
+      "Values": {
+        "CaseFlow Request Main": "045a4daa-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "2d5eeab1-14a2-4f00-9410-72ad99c0ef0a"
+      }
+    },
+    {
+      "Kind": "default.cds_al_assignment_forms",
+      "Namespace": "Assignments (Formularios)",
+      "Values": {
+        "CaseFlow Assignment Main": "685a4daa-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "98d77e27-6e8c-4ed3-a621-dc6c188cae67"
+      }
+    },
+    {
+      "Kind": "default.cds_al_workreport_forms",
+      "Namespace": "Work Reports (Formularios)",
+      "Values": {
+        "CaseFlow Work Report Main": "ae5a4daa-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "58406f20-1494-471f-8b3c-573034232c85"
+      }
+    },
+    {
+      "Kind": "default.cds_systemuser_forms",
+      "Namespace": "Users (Formularios)",
+      "Values": {
+        "Application User": "d26924ef-4d80-46f7-ab1d-e6ae80a54ce8",
+        "Information": "094fb08a-77bb-49e0-b7ea-8dbddfd01294",
+        "User": "c2cd9e55-d4b4-4b55-9951-16ead79643e5",
+        "User form – Business": "c2413504-7eb2-4c59-a087-95d819866114",
+        "User Hierarchy Tile Form": "c68d6c09-d7a7-4959-8d0f-44b8cff9b452"
+      }
+    },
+    {
+      "Kind": "default.cds_businessunit_forms",
+      "Namespace": "Business Units (Formularios)",
+      "Values": {
+        "Business Unit Hierarchy Form": "405b16b6-126a-4117-a4e0-33f0caf0c7a2",
+        "Information": "ca8dfced-338c-43b2-b212-83745e257c28"
+      }
+    },
+    {
+      "Kind": "default.cds_al_review_forms",
+      "Namespace": "Reviews (Formularios)",
+      "Values": {
+        "CaseFlow Review Main": "2afd9db0-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "b327d9a1-1a0f-42af-bebe-ba225093466d"
+      }
+    },
+    {
+      "Kind": "default.cds_al_requesttype_forms",
+      "Namespace": "Request Types (Formularios)",
+      "Values": {
+        "CaseFlow Request Type Main": "445a4daa-e7f7-f111-a2ce-6045bd8c2903",
+        "Information": "f7aed820-2d82-4505-ab77-e39ad245b88e"
+      }
+    },
+    {
+      "Kind": "default.cds_team_forms",
+      "Namespace": "Teams (Formularios)",
+      "Values": {
+        "Information": "f5cfab6a-d4c2-4519-b68f-6e7485432e29",
+        "Team": "7ba7fac1-1418-4335-935f-f7f8dfd73fcc",
+        "Team form – Business": "4aabf594-b30a-490d-bf97-89c67c6777fe"
+      }
+    }
+  ]
+}

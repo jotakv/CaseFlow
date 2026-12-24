@@ -1,0 +1,119 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_reviews",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_review",
+    "Name": "Reviews",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "al_comments": "Comments",
+      "al_name": "Name",
+      "al_returnreason": "Return Reason",
+      "al_review_AsyncOperations": "System Jobs",
+      "al_review_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_review_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_review_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_review_ProcessSession": "Process Sessions",
+      "al_review_SyncErrors": "Sync Errors",
+      "al_reviewdecision": "Review Decision",
+      "al_reviewedon": "Reviewed On",
+      "al_revieweruserid": "Reviewer User",
+      "al_reviewid": "Review",
+      "al_workreportid": "Work Report",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "organizationid": "Organization Id",
+      "overriddencreatedon": "Record Created On",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number"
+    },
+    "PreferredName": "Reviews",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Reviews (Vistas)",
+    "Name": "_al_review_views",
+    "RelatedEntityName": "Reviews",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "7076fad7-899e-437d-bc5d-f170adee8d80": "Active Reviews",
+      "b225c733-e12d-4a57-b38b-970102c8d59b": "Review Lookup View",
+      "c32dd9f3-b834-40f0-9836-ef52a4b0eabb": "Review Associated View",
+      "cf1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Reviews",
+      "d2f7b2df-a07d-4037-abb0-922d2311191e": "Review Advanced Find View",
+      "dd2f76cd-0a54-4e09-a6fa-7f67ff84438e": "Inactive Reviews",
+      "f2594daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Subgrid Report Reviews"
+    }
+  },
+  {
+    "DisplayName": "Status (Reviews)",
+    "Name": "al_review_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Reviews"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Reviews",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Reviews)",
+    "Name": "al_review_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Reviews"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Reviews",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Review Decision",
+    "Name": "al_reviewdecision",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Accepted",
+      "120910001": "Returned for Correction"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_reviewdecision",
+        "OptionSetReferenceEntityName": "Reviews"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_reviewdecision",
+    "RelatedEntityName": "Reviews",
+    "Type": "OptionSetInfo"
+  }
+]

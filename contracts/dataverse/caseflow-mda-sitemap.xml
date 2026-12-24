@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CaseFlow Back Office — Declarative Dataverse Model-Driven App SiteMap
+  Story: US-01.1 (CF-US011-001)
+  Spec:  docs/sdd/epic-01/specs/US-01.1-spec.md (Section 2)
+  Base Language LCID: 1033 (en-US, matching contracts/dataverse/caseflow-ui.yaml)
+
+  NOTE (LAW-04 / ADR-002):
+  <Privilege> elements on Administration subareas hide navigation entries as UX only.
+  Real access control is enforced server-side by Dataverse Security Roles.
+-->
+<SiteMap IntroducedVersion="7.0.0.0">
+  <!-- Area 1: Requests -->
+  <Area Id="area_requests" ShowGroups="true">
+    <Titles>
+      <Title LCID="1033" Title="Requests" />
+    </Titles>
+    <Descriptions>
+      <Description LCID="1033" Description="Operational case queues, assignments, information exchanges, resolutions, communications, and directory lookups." />
+    </Descriptions>
+
+    <Group Id="grp_operational_queues" IsProfile="false">
+      <Titles>
+        <Title LCID="1033" Title="Operational Queues" />
+      </Titles>
+      <SubArea Id="subarea_request" Entity="al_request" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Requests" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_assignment" Entity="al_assignment" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Assignments" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_informationrequest" Entity="al_informationrequest" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Information Requests" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_informationresponse" Entity="al_informationresponse" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Information Responses" />
+        </Titles>
+      </SubArea>
+    </Group>
+
+    <Group Id="grp_resolution_communications" IsProfile="false">
+      <Titles>
+        <Title LCID="1033" Title="Resolution &amp; Communications" />
+      </Titles>
+      <SubArea Id="subarea_resolution" Entity="al_resolution" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Resolutions" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_communicationlog" Entity="al_communicationlog" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Communications" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_statushistory" Entity="al_statushistory" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Status History" />
+        </Titles>
+      </SubArea>
+    </Group>
+
+    <Group Id="grp_directory" IsProfile="false">
+      <Titles>
+        <Title LCID="1033" Title="Directory" />
+      </Titles>
+      <SubArea Id="subarea_contact" Entity="contact" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Contacts" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_account" Entity="account" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Accounts" />
+        </Titles>
+      </SubArea>
+    </Group>
+  </Area>
+
+  <!-- Area 2: Technical Work -->
+  <Area Id="area_technical_work" ShowGroups="true">
+    <Titles>
+      <Title LCID="1033" Title="Technical Work" />
+    </Titles>
+    <Descriptions>
+      <Description LCID="1033" Description="Technical work execution items, versioned work reports, and review decisions." />
+    </Descriptions>
+
+    <Group Id="grp_work_execution_review" IsProfile="false">
+      <Titles>
+        <Title LCID="1033" Title="Work Execution &amp; Review" />
+      </Titles>
+      <SubArea Id="subarea_workitem" Entity="al_workitem" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Work Items" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_workreport" Entity="al_workreport" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Work Reports" />
+        </Titles>
+      </SubArea>
+      <SubArea Id="subarea_review" Entity="al_review" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Reviews" />
+        </Titles>
+      </SubArea>
+    </Group>
+  </Area>
+
+  <!-- Area 3: Administration (UX-gated via Write privilege; enforced by Dataverse Security Roles) -->
+  <Area Id="area_administration" ShowGroups="true">
+    <Titles>
+      <Title LCID="1033" Title="Administration" />
+    </Titles>
+    <Descriptions>
+      <Description LCID="1033" Description="Configuration catalogs restricted to CaseFlow administrators." />
+    </Descriptions>
+
+    <Group Id="grp_configuration" IsProfile="false">
+      <Titles>
+        <Title LCID="1033" Title="Configuration" />
+      </Titles>
+      <SubArea Id="subarea_requesttype" Entity="al_requesttype" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Request Types" />
+        </Titles>
+        <Privilege Entity="al_requesttype" Privilege="Write" />
+      </SubArea>
+      <SubArea Id="subarea_assignmentrule" Entity="al_assignmentrule" AvailableOffline="false" PassParams="false">
+        <Titles>
+          <Title LCID="1033" Title="Assignment Rules" />
+        </Titles>
+        <Privilege Entity="al_assignmentrule" Privilege="Write" />
+      </SubArea>
+    </Group>
+  </Area>
+</SiteMap>

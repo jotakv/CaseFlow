@@ -1,0 +1,151 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_assignments",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_assignment",
+    "MaxGetRowsCount": 500,
+    "Name": "Assignments",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "al_assignedbyuserid": "Assigned By User",
+      "al_assignedon": "Assigned On",
+      "al_assigneeteamid": "Assignee Team",
+      "al_assigneeuserid": "Assignee User",
+      "al_assignment_AsyncOperations": "System Jobs",
+      "al_assignment_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_assignment_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_assignment_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_assignment_ProcessSession": "Process Sessions",
+      "al_assignment_SyncErrors": "Sync Errors",
+      "al_assignmentid": "Assignment",
+      "al_assignmentkey": "Assignment Key",
+      "al_assignmentrole": "Assignment Role",
+      "al_assignmentstatus": "Assignment Status",
+      "al_endedon": "Ended On",
+      "al_name": "Name",
+      "al_reason": "Reason",
+      "al_requestid": "Request",
+      "al_sequence": "Sequence",
+      "al_workitemid": "Work Item",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "organizationid": "Organization Id",
+      "overriddencreatedon": "Record Created On",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number"
+    },
+    "PreferredName": "Assignments",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Assignments (Vistas)",
+    "Name": "_al_assignment_views",
+    "RelatedEntityName": "Assignments",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "029c0e4d-fad6-4f7b-a2f9-f2b93d9080cb": "Assignment Advanced Find View",
+      "14572561-0439-4e7b-add6-9f4d6fb9b965": "Assignment Associated View",
+      "194c5c67-f025-4177-9f6f-8917d17bc2a6": "Assignment Lookup View",
+      "39620dfd-0cce-4a63-b5bd-50b96c33daa6": "Active Assignments",
+      "530afc54-51c9-4a39-be37-9b36a218eb25": "Inactive Assignments",
+      "72594daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Subgrid Request Assignments",
+      "c41112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Assignments",
+      "e9594daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Subgrid Work Item Assignments"
+    }
+  },
+  {
+    "DisplayName": "Status (Assignments)",
+    "Name": "al_assignment_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Assignments"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Assignments",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Assignments)",
+    "Name": "al_assignment_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Assignments"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Assignments",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Assignment Role",
+    "Name": "al_assignmentrole",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Officer",
+      "120910001": "Technician",
+      "120910002": "Approver",
+      "120910003": "Reviewer"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_assignmentrole",
+        "OptionSetReferenceEntityName": "Assignments"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_assignmentrole",
+    "RelatedEntityName": "Assignments",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Assignment Status",
+    "Name": "al_assignmentstatus",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Active",
+      "120910001": "Completed",
+      "120910002": "Superseded",
+      "120910003": "Cancelled"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_assignmentstatus",
+        "OptionSetReferenceEntityName": "Assignments"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_assignmentstatus",
+    "RelatedEntityName": "Assignments",
+    "Type": "OptionSetInfo"
+  }
+]

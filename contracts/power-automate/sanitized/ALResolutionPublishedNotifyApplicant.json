@@ -1,0 +1,774 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {},
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {},
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {
+        "Scope_Catch": {
+          "actions": {
+            "Check_Claimed_Log_Exists": {
+              "actions": {
+                "Update_Communication_Failed": {
+                  "inputs": {
+                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord"
+                    },
+                    "parameters": {
+                      "entityName": "al_communicationlogs",
+                      "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                      "item/al_deliverystatus": 120910003,
+                      "item/al_errorcategory": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027category\u0027]",
+                      "item/al_errordetail": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027detail\u0027]",
+                      "item/al_lastattempton": "@utcNow()",
+                      "recordId": "@outputs(\u0027Compose_Log_Id\u0027)"
+                    }
+                  },
+                  "runAfter": {},
+                  "type": "OpenApiConnection"
+                }
+              },
+              "else": {
+                "actions": {
+                  "Create_Failure_Communication_Log": {
+                    "inputs": {
+                      "authentication": "@parameters(\u0027$authentication\u0027)",
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord"
+                      },
+                      "parameters": {
+                        "entityName": "al_communicationlogs",
+                        "item/al_attemptcount": 1,
+                        "item/al_channel": 120910003,
+                        "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                        "item/al_deliverystatus": 120910003,
+                        "item/al_errorcategory": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027category\u0027]",
+                        "item/al_errordetail": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027detail\u0027]",
+                        "item/al_eventtype": 120910003,
+                        "item/al_idempotencykey": "@concat(\u0027RESOLVED_ERR|\u0027, triggerOutputs()?[\u0027body/al_resolutionid\u0027], \u0027|\u0027, workflow()?[\u0027run\u0027]?[\u0027name\u0027])",
+                        "item/al_lastattempton": "@utcNow()",
+                        "item/al_name": "@concat(\u0027Resolution Notify Error - \u0027, triggerOutputs()?[\u0027body/al_resolutionid\u0027])",
+                        "item/al_requestid@odata.bind": "@concat(\u0027/al_requests(\u0027, triggerOutputs()?[\u0027body/_al_requestid_value\u0027], \u0027)\u0027)",
+                        "item/al_templatecode": "RESOLUTION_PUBLIC_EMAIL_V1"
+                      }
+                    },
+                    "runAfter": {},
+                    "type": "OpenApiConnection"
+                  }
+                }
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@outputs(\u0027Compose_Log_Id\u0027)",
+                    null
+                  ]
+                }
+              },
+              "runAfter": {
+                "Compose_Sanitized_Error": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If"
+            },
+            "Compose_Sanitized_Error": {
+              "inputs": {
+                "category": "@if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_FUNCTIONAL\u0027), 120910001, if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_CONFLICT\u0027), 120910001, if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_CONTRACT\u0027), 120910003, if(contains(createArray(408, 429, 500, 502, 503, 504), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910000, if(contains(createArray(401, 403), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910002, if(equals(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0), 400), 120910003, if(contains(createArray(404, 422), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910001, if(contains(createArray(\u0027WorkflowOperationParametersRuntimeMissingValue\u0027, \u0027InvalidTemplate\u0027, \u0027ExpressionEvaluationFailed\u0027, \u0027WorkflowOperationInputsInvalidProperty\u0027), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027code\u0027], \u0027\u0027)), 120910003, 120910004))))))))",
+                "detail": "@take(concat(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027name\u0027], \u0027Scope_Try\u0027), \u0027 [\u0027, if(equals(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], null), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027code\u0027], \u0027NoCode\u0027), concat(\u0027HTTP \u0027, string(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027]))), \u0027]: \u0027, coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027Resolution notification failed\u0027)), 500)"
+              },
+              "runAfter": {
+                "Filter_Failed_Actions": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose"
+            },
+            "Filter_Failed_Actions": {
+              "inputs": {
+                "from": "@union(createArray(actions(\u0027Get_Resolution_Public\u0027), actions(\u0027Get_Request_Public\u0027), actions(\u0027Get_RequestType_Public\u0027), actions(\u0027Get_Applicant_Contact\u0027), actions(\u0027Compose_IdempotencyKey\u0027), actions(\u0027List_Existing_CommunicationLog\u0027), actions(\u0027Create_Communication_Log\u0027), actions(\u0027Rethrow_Create_Communication_Log\u0027), actions(\u0027Claim_Retry_Communication_Log\u0027), actions(\u0027Compose_Log_Id\u0027), actions(\u0027Send_Public_Resolution_Email\u0027), actions(\u0027Mark_Communication_Sent\u0027), actions(\u0027Log_Missing_Applicant_Email\u0027), actions(\u0027Rethrow_Log_Missing_Applicant_Email\u0027), actions(\u0027Update_Log_Missing_Applicant_Email\u0027)), result(\u0027Scope_Try\u0027))",
+                "where": "@or(equals(item()?[\u0027status\u0027], \u0027Failed\u0027), equals(item()?[\u0027status\u0027], \u0027TimedOut\u0027))"
+              },
+              "runAfter": {},
+              "type": "Query"
+            }
+          },
+          "runAfter": {
+            "Scope_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Finally": {
+          "actions": {
+            "Check_If_Failed": {
+              "actions": {
+                "Terminate_Failed": {
+                  "inputs": {
+                    "runError": {
+                      "code": "CaseFlowResolutionNotifyFailed",
+                      "message": "Resolution notification failed. Resolution remains published; inspect al_communicationlog."
+                    },
+                    "runStatus": "Failed"
+                  },
+                  "runAfter": {},
+                  "type": "Terminate"
+                }
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@actions(\u0027Scope_Catch\u0027)?[\u0027status\u0027]",
+                    "Skipped"
+                  ]
+                }
+              },
+              "runAfter": {},
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Scope_Catch": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Try": {
+          "actions": {
+            "Check_Published_And_Current": {
+              "actions": {
+                "Check_Request_Resolved": {
+                  "actions": {
+                    "Check_Should_Process": {
+                      "actions": {
+                        "Check_Valid_Contact_Email": {
+                          "actions": {
+                            "Check_Create_Or_Retry_Log": {
+                              "actions": {
+                                "Conflict_Create_Communication_Log": {
+                                  "actions": {
+                                    "Terminate_Duplicate_Create_Communication_Log": {
+                                      "inputs": {
+                                        "runStatus": "Succeeded"
+                                      },
+                                      "runAfter": {},
+                                      "type": "Terminate"
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {
+                                      "Rethrow_Create_Communication_Log": {
+                                        "inputs": "@json(concat(\u0027{\u0022rethrow\u0022:\u0027, string(outputs(\u0027Create_Communication_Log\u0027)?[\u0027statusCode\u0027]), \u0027}x\u0027))",
+                                        "runAfter": {},
+                                        "type": "Compose"
+                                      }
+                                    }
+                                  },
+                                  "expression": {
+                                    "or": [
+                                      {
+                                        "equals": [
+                                          "@outputs(\u0027Create_Communication_Log\u0027)?[\u0027statusCode\u0027]",
+                                          409
+                                        ]
+                                      },
+                                      {
+                                        "equals": [
+                                          "@outputs(\u0027Create_Communication_Log\u0027)?[\u0027statusCode\u0027]",
+                                          412
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "runAfter": {
+                                    "Create_Communication_Log": [
+                                      "Failed"
+                                    ]
+                                  },
+                                  "type": "If"
+                                },
+                                "Create_Communication_Log": {
+                                  "inputs": {
+                                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                      "connectionName": "shared_commondataserviceforapps",
+                                      "operationId": "CreateRecord"
+                                    },
+                                    "parameters": {
+                                      "entityName": "al_communicationlogs",
+                                      "item/al_attemptcount": 1,
+                                      "item/al_channel": 120910003,
+                                      "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                                      "item/al_deliverystatus": "@if(equals(toLower(trim(parameters(\u0027al_NotificationsEnabled (al_NotificationsEnabled)\u0027))), \u0027true\u0027), 120910001, 120910004)",
+                                      "item/al_eventtype": 120910003,
+                                      "item/al_idempotencykey": "@outputs(\u0027Compose_IdempotencyKey\u0027)",
+                                      "item/al_lastattempton": "@utcNow()",
+                                      "item/al_name": "@concat(\u0027Resolution v\u0027, coalesce(outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_versionnumber\u0027], 1), \u0027 - \u0027, coalesce(outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestnumber\u0027], outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027]))",
+                                      "item/al_recipientcontactid@odata.bind": "@concat(\u0027/contacts(\u0027, outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/contactid\u0027], \u0027)\u0027)",
+                                      "item/al_recipientemail": "@trim(outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/emailaddress1\u0027])",
+                                      "item/al_requestid@odata.bind": "@concat(\u0027/al_requests(\u0027, outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027], \u0027)\u0027)",
+                                      "item/al_templatecode": "RESOLUTION_PUBLIC_EMAIL_V1"
+                                    }
+                                  },
+                                  "runAfter": {},
+                                  "type": "OpenApiConnection"
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Claim_Retry_Communication_Log": {
+                                    "inputs": {
+                                      "authentication": "@parameters(\u0027$authentication\u0027)",
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "UpdateOnlyRecord"
+                                      },
+                                      "parameters": {
+                                        "entityName": "al_communicationlogs",
+                                        "item/al_attemptcount": "@add(coalesce(first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_attemptcount\u0027], 0), 1)",
+                                        "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                                        "item/al_deliverystatus": "@if(equals(toLower(trim(parameters(\u0027al_NotificationsEnabled (al_NotificationsEnabled)\u0027))), \u0027true\u0027), 120910001, 120910004)",
+                                        "item/al_lastattempton": "@utcNow()",
+                                        "recordId": "@first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_communicationlogid\u0027]"
+                                      }
+                                    },
+                                    "runAfter": {},
+                                    "type": "OpenApiConnection"
+                                  }
+                                }
+                              },
+                              "expression": {
+                                "equals": [
+                                  "@length(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])",
+                                  0
+                                ]
+                              },
+                              "runAfter": {},
+                              "type": "If"
+                            },
+                            "Check_Notifications_Enabled": {
+                              "actions": {
+                                "Mark_Communication_Sent": {
+                                  "inputs": {
+                                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                      "connectionName": "shared_commondataserviceforapps",
+                                      "operationId": "UpdateOnlyRecord"
+                                    },
+                                    "parameters": {
+                                      "entityName": "al_communicationlogs",
+                                      "item/al_deliverystatus": 120910002,
+                                      "item/al_errordetail": "",
+                                      "item/al_senton": "@utcNow()",
+                                      "recordId": "@outputs(\u0027Compose_Log_Id\u0027)"
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Send_Public_Resolution_Email": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "type": "OpenApiConnection"
+                                },
+                                "Send_Public_Resolution_Email": {
+                                  "inputs": {
+                                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                                      "connectionName": "shared_office365",
+                                      "operationId": "SendEmailV2"
+                                    },
+                                    "parameters": {
+                                      "emailMessage/Body": "@concat(\u0027\u003Cp\u003EEstimado/a \u0027, coalesce(outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/fullname\u0027], \u0027solicitante\u0027), \u0027,\u003C/p\u003E\u003Cp\u003EYa est\u00E1 disponible la resoluci\u00F3n oficial de su solicitud.\u003C/p\u003E\u003Cp\u003E\u003Cstrong\u003EReferencia:\u003C/strong\u003E \u0027, coalesce(outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestnumber\u0027], outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027]), \u0027\u003Cbr/\u003E\u003Cstrong\u003ETipo de solicitud:\u003C/strong\u003E \u0027, coalesce(outputs(\u0027Get_RequestType_Public\u0027)?[\u0027body/al_name\u0027], \u0027\u0027), \u0027\u003Cbr/\u003E\u003Cstrong\u003EDecisi\u00F3n:\u003C/strong\u003E \u0027, if(equals(outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_decision\u0027], 120910000), \u0027Aprobada\u0027, \u0027Rechazada\u0027), \u0027\u003C/p\u003E\u003Cp\u003E\u003Cstrong\u003EMensaje oficial:\u003C/strong\u003E\u003Cbr/\u003E\u0027, outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_publicmessage\u0027], \u0027\u003C/p\u003E\u003Cp\u003E\u003Ca href=\u0022\u0027, parameters(\u0027al_PortalBaseUrl (al_PortalBaseUrl)\u0027), \u0027\u0022\u003EConsultar resoluci\u00F3n en el portal ciudadano\u003C/a\u003E\u003C/p\u003E\u0027)",
+                                      "emailMessage/Subject": "@concat(\u0027[CaseFlow] Resoluci\u00F3n disponible para su solicitud \u0027, coalesce(outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestnumber\u0027], outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027]))",
+                                      "emailMessage/To": "@trim(outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/emailaddress1\u0027])"
+                                    },
+                                    "retryPolicy": {
+                                      "type": "none"
+                                    }
+                                  },
+                                  "runAfter": {},
+                                  "type": "OpenApiConnection"
+                                }
+                              },
+                              "expression": {
+                                "equals": [
+                                  "@toLower(trim(parameters(\u0027al_NotificationsEnabled (al_NotificationsEnabled)\u0027)))",
+                                  "true"
+                                ]
+                              },
+                              "runAfter": {
+                                "Compose_Log_Id": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "If"
+                            },
+                            "Compose_Log_Id": {
+                              "inputs": "@coalesce(outputs(\u0027Create_Communication_Log\u0027)?[\u0027body/al_communicationlogid\u0027], first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_communicationlogid\u0027])",
+                              "runAfter": {
+                                "Check_Create_Or_Retry_Log": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "Compose"
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Check_Log_Missing_Applicant_Email": {
+                                "actions": {
+                                  "Conflict_Log_Missing_Applicant_Email": {
+                                    "actions": {
+                                      "Terminate_Duplicate_Log_Missing_Applicant_Email": {
+                                        "inputs": {
+                                          "runStatus": "Succeeded"
+                                        },
+                                        "runAfter": {},
+                                        "type": "Terminate"
+                                      }
+                                    },
+                                    "else": {
+                                      "actions": {
+                                        "Rethrow_Log_Missing_Applicant_Email": {
+                                          "inputs": "@json(concat(\u0027{\u0022rethrow\u0022:\u0027, string(outputs(\u0027Log_Missing_Applicant_Email\u0027)?[\u0027statusCode\u0027]), \u0027}x\u0027))",
+                                          "runAfter": {},
+                                          "type": "Compose"
+                                        }
+                                      }
+                                    },
+                                    "expression": {
+                                      "or": [
+                                        {
+                                          "equals": [
+                                            "@outputs(\u0027Log_Missing_Applicant_Email\u0027)?[\u0027statusCode\u0027]",
+                                            409
+                                          ]
+                                        },
+                                        {
+                                          "equals": [
+                                            "@outputs(\u0027Log_Missing_Applicant_Email\u0027)?[\u0027statusCode\u0027]",
+                                            412
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    "runAfter": {
+                                      "Log_Missing_Applicant_Email": [
+                                        "Failed"
+                                      ]
+                                    },
+                                    "type": "If"
+                                  },
+                                  "Log_Missing_Applicant_Email": {
+                                    "inputs": {
+                                      "authentication": "@parameters(\u0027$authentication\u0027)",
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                        "connectionName": "shared_commondataserviceforapps",
+                                        "operationId": "CreateRecord"
+                                      },
+                                      "parameters": {
+                                        "entityName": "al_communicationlogs",
+                                        "item/al_attemptcount": 1,
+                                        "item/al_channel": 120910003,
+                                        "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                                        "item/al_deliverystatus": 120910003,
+                                        "item/al_errorcategory": 120910001,
+                                        "item/al_errordetail": "Applicant contact missing active email address.",
+                                        "item/al_eventtype": 120910003,
+                                        "item/al_idempotencykey": "@outputs(\u0027Compose_IdempotencyKey\u0027)",
+                                        "item/al_lastattempton": "@utcNow()",
+                                        "item/al_name": "@concat(\u0027Resolution Missing Contact Email - \u0027, coalesce(outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestnumber\u0027], outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027]))",
+                                        "item/al_recipientcontactid@odata.bind": "@concat(\u0027/contacts(\u0027, outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/contactid\u0027], \u0027)\u0027)",
+                                        "item/al_requestid@odata.bind": "@concat(\u0027/al_requests(\u0027, outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027], \u0027)\u0027)",
+                                        "item/al_templatecode": "RESOLUTION_PUBLIC_EMAIL_V1"
+                                      }
+                                    },
+                                    "runAfter": {},
+                                    "type": "OpenApiConnection"
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Update_Log_Missing_Applicant_Email": {
+                                      "inputs": {
+                                        "authentication": "@parameters(\u0027$authentication\u0027)",
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                          "connectionName": "shared_commondataserviceforapps",
+                                          "operationId": "UpdateOnlyRecord"
+                                        },
+                                        "parameters": {
+                                          "entityName": "al_communicationlogs",
+                                          "item/al_attemptcount": "@add(coalesce(first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_attemptcount\u0027], 0), 1)",
+                                          "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                                          "item/al_deliverystatus": 120910003,
+                                          "item/al_errorcategory": 120910001,
+                                          "item/al_errordetail": "Applicant contact missing active email address.",
+                                          "item/al_lastattempton": "@utcNow()",
+                                          "recordId": "@first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_communicationlogid\u0027]"
+                                        }
+                                      },
+                                      "runAfter": {},
+                                      "type": "OpenApiConnection"
+                                    }
+                                  }
+                                },
+                                "expression": {
+                                  "equals": [
+                                    "@length(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])",
+                                    0
+                                  ]
+                                },
+                                "runAfter": {},
+                                "type": "If"
+                              }
+                            }
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/statecode\u0027]",
+                                  0
+                                ]
+                              },
+                              {
+                                "not": {
+                                  "equals": [
+                                    "@empty(trim(coalesce(outputs(\u0027Get_Applicant_Contact\u0027)?[\u0027body/emailaddress1\u0027], \u0027\u0027)))",
+                                    true
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "runAfter": {},
+                          "type": "If"
+                        }
+                      },
+                      "expression": {
+                        "or": [
+                          {
+                            "equals": [
+                              "@length(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])",
+                              0
+                            ]
+                          },
+                          {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_deliverystatus\u0027]",
+                                  120910003
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@first(outputs(\u0027List_Existing_CommunicationLog\u0027)?[\u0027body/value\u0027])?[\u0027al_errorcategory\u0027]",
+                                  120910000
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "runAfter": {
+                        "List_Existing_CommunicationLog": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "If"
+                    },
+                    "Compose_IdempotencyKey": {
+                      "inputs": "@concat(\u0027RESOLVED|\u0027, outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requestid\u0027], \u0027|v\u0027, coalesce(outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_versionnumber\u0027], 1), \u0027|EMAIL\u0027)",
+                      "runAfter": {
+                        "Get_Applicant_Contact": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Compose"
+                    },
+                    "Get_Applicant_Contact": {
+                      "inputs": {
+                        "authentication": "@parameters(\u0027$authentication\u0027)",
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "GetItem"
+                        },
+                        "parameters": {
+                          "$select": "contactid,fullname,emailaddress1,statecode",
+                          "entityName": "contacts",
+                          "recordId": "@outputs(\u0027Get_Request_Public\u0027)?[\u0027body/_al_applicantcontactid_value\u0027]"
+                        },
+                        "retryPolicy": {
+                          "count": 3,
+                          "interval": "PT10S",
+                          "type": "exponential"
+                        }
+                      },
+                      "runAfter": {
+                        "Get_RequestType_Public": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection"
+                    },
+                    "Get_RequestType_Public": {
+                      "inputs": {
+                        "authentication": "@parameters(\u0027$authentication\u0027)",
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "GetItem"
+                        },
+                        "parameters": {
+                          "$select": "al_requesttypeid,al_name",
+                          "entityName": "al_requesttypes",
+                          "recordId": "@outputs(\u0027Get_Request_Public\u0027)?[\u0027body/_al_requesttypeid_value\u0027]"
+                        },
+                        "retryPolicy": {
+                          "count": 3,
+                          "interval": "PT10S",
+                          "type": "exponential"
+                        }
+                      },
+                      "runAfter": {},
+                      "type": "OpenApiConnection"
+                    },
+                    "List_Existing_CommunicationLog": {
+                      "inputs": {
+                        "authentication": "@parameters(\u0027$authentication\u0027)",
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "ListRecords"
+                        },
+                        "parameters": {
+                          "$filter": "al_idempotencykey eq \u0027@{outputs(\u0027Compose_IdempotencyKey\u0027)}\u0027",
+                          "$select": "al_communicationlogid,al_deliverystatus,al_errorcategory,al_attemptcount",
+                          "$top": 1,
+                          "entityName": "al_communicationlogs"
+                        },
+                        "retryPolicy": {
+                          "count": 3,
+                          "interval": "PT10S",
+                          "type": "exponential"
+                        }
+                      },
+                      "runAfter": {
+                        "Compose_IdempotencyKey": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection"
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "contains": [
+                          "@createArray(120910010, 120910011, 120910012)",
+                          "@outputs(\u0027Get_Request_Public\u0027)?[\u0027body/al_requeststatus\u0027]"
+                        ]
+                      },
+                      {
+                        "not": {
+                          "equals": [
+                            "@outputs(\u0027Get_Request_Public\u0027)?[\u0027body/_al_applicantcontactid_value\u0027]",
+                            null
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "runAfter": {
+                    "Get_Request_Public": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "If"
+                },
+                "Get_Request_Public": {
+                  "inputs": {
+                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItem"
+                    },
+                    "parameters": {
+                      "$select": "al_requestid,al_requestnumber,al_name,al_requeststatus,_al_requesttypeid_value,_al_applicantcontactid_value,statecode",
+                      "entityName": "al_requests",
+                      "recordId": "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/_al_requestid_value\u0027]"
+                    },
+                    "retryPolicy": {
+                      "count": 3,
+                      "interval": "PT10S",
+                      "type": "exponential"
+                    }
+                  },
+                  "runAfter": {},
+                  "type": "OpenApiConnection"
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_ispublished\u0027]",
+                      true
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_iscurrent\u0027]",
+                      true
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/statecode\u0027]",
+                      0
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_publishedon\u0027]",
+                        null
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(trim(coalesce(outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/al_publicmessage\u0027], \u0027\u0027)))",
+                        true
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs(\u0027Get_Resolution_Public\u0027)?[\u0027body/_al_requestid_value\u0027]",
+                        null
+                      ]
+                    }
+                  }
+                ]
+              },
+              "runAfter": {
+                "Get_Resolution_Public": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If"
+            },
+            "Get_Resolution_Public": {
+              "inputs": {
+                "authentication": "@parameters(\u0027$authentication\u0027)",
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem"
+                },
+                "parameters": {
+                  "$select": "al_resolutionid,al_decision,al_publicmessage,al_decidedon,al_effectivefrom,al_effectiveto,al_versionnumber,al_iscurrent,al_ispublished,al_publishedon,_al_requestid_value,statecode",
+                  "entityName": "al_resolutions",
+                  "recordId": "@triggerOutputs()?[\u0027body/al_resolutionid\u0027]"
+                },
+                "retryPolicy": {
+                  "count": 3,
+                  "interval": "PT10S",
+                  "type": "exponential"
+                }
+              },
+              "runAfter": {},
+              "type": "OpenApiConnection"
+            }
+          },
+          "runAfter": {},
+          "type": "Scope"
+        }
+      },
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "al_NotificationsEnabled (al_NotificationsEnabled)": {
+          "defaultValue": "false",
+          "metadata": {
+            "schemaName": "al_NotificationsEnabled"
+          },
+          "type": "String"
+        },
+        "al_PortalBaseUrl (al_PortalBaseUrl)": {
+          "defaultValue": "",
+          "metadata": {
+            "schemaName": "al_PortalBaseUrl"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "When_Resolution_Published": {
+          "inputs": {
+            "authentication": "@parameters(\u0027$authentication\u0027)",
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "al_resolution",
+              "subscriptionRequest/filterexpression": "al_ispublished eq true and al_iscurrent eq true",
+              "subscriptionRequest/filteringattributes": "al_ispublished,al_iscurrent",
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/scope": 4
+            }
+          },
+          "type": "OpenApiConnectionWebhook"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,154 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_workreports",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_workreport",
+    "MaxGetRowsCount": 500,
+    "Name": "Work Reports",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "_ownerid_value": "Owner",
+      "al_authoruserid": "Author User",
+      "al_clientoperationid": "Client Operation ID",
+      "al_findings": "Findings",
+      "al_name": "Name",
+      "al_recommendation": "Recommendation",
+      "al_reportstatus": "Report Status",
+      "al_result": "Result",
+      "al_submittedon": "Submitted On",
+      "al_summary": "Summary",
+      "al_supersedesreportid": "Supersedes Report",
+      "al_versionnumber": "Version Number (al_versionnumber)",
+      "al_workitemid": "Work Item",
+      "al_workreport_AsyncOperations": "System Jobs",
+      "al_workreport_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_workreport_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_workreport_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_workreport_ProcessSession": "Process Sessions",
+      "al_workreport_review": "Reviews",
+      "al_workreport_supersedes_workreport": "Work Reports",
+      "al_workreport_SyncErrors": "Sync Errors",
+      "al_workreportid": "Work Report",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "overriddencreatedon": "Record Created On",
+      "owningbusinessunit": "Owning Business Unit",
+      "owningteam": "Owning Team",
+      "owninguser": "Owning User",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number (versionnumber)"
+    },
+    "PreferredName": "Work Reports",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Work Reports (Vistas)",
+    "Name": "_al_workreport_views",
+    "RelatedEntityName": "Work Reports",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "80987cb9-e6ac-469c-bf5e-c266691648dd": "Work Report Associated View",
+      "9e65e70d-0530-41cf-a0f3-b79e584926d1": "Work Report Lookup View",
+      "a8f01750-2721-46d0-80ad-8a4bad9692b5": "Work Report Advanced Find View",
+      "b2a1f792-f56a-4f41-a50f-018540f07499": "Inactive Work Reports",
+      "cc1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Work Reports",
+      "ef594daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Subgrid Work Item Reports",
+      "fcc53535-c7df-4624-8dc3-0ddc1ae4f96e": "Active Work Reports"
+    }
+  },
+  {
+    "DisplayName": "Report Status",
+    "Name": "al_reportstatus",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Draft",
+      "120910001": "Submitted",
+      "120910002": "Accepted",
+      "120910003": "Superseded"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_reportstatus",
+        "OptionSetReferenceEntityName": "Work Reports"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_reportstatus",
+    "RelatedEntityName": "Work Reports",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status (Work Reports)",
+    "Name": "al_workreport_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Work Reports"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Work Reports",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Work Reports)",
+    "Name": "al_workreport_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Work Reports"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Work Reports",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Work Result",
+    "Name": "al_workresult",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Positive",
+      "120910001": "Negative",
+      "120910002": "Conditional",
+      "120910003": "Inconclusive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_result",
+        "OptionSetReferenceEntityName": "Work Reports"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_result",
+    "RelatedEntityName": "Work Reports",
+    "Type": "OptionSetInfo"
+  }
+]

@@ -1,0 +1,143 @@
+cmpNavBar As CanvasComponent:
+    OnAssignmentsSelect():
+        ThisProperty:
+            Default: =false
+    OnLogoutSelect():
+        ThisProperty:
+            Default: =false
+    OnUserSelect():
+        ThisProperty:
+            Default: =false
+    ActiveTab: ="Assignments"
+    ChildTabPriority: =true
+    ContentLanguage: =""
+    EnableChildFocus: =true
+    Fill: =RGBA(0, 18, 107, 1)
+    Height: =64
+    Title: =nfTxt.appTitle
+    Visible: =true
+    Width: =1366
+    X: =0
+    Y: =0
+
+    recNavBarBackground As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(0, 18, 107, 1)
+        Height: =cmpNavBar.Height
+        Width: =cmpNavBar.Width
+        ZIndex: =1
+
+    recNavBarAccent As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(141, 198, 63, 1)
+        Height: =4
+        Width: =8
+        X: =24
+        Y: =(cmpNavBar.Height - 28) / 2
+        ZIndex: =2
+
+    lblNavBarTitle As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(255, 255, 255, 1)
+        FontWeight: =FontWeight.Bold
+        Role: =TextRole.Heading1
+        Size: =17
+        Text: =cmpNavBar.Title
+        Width: =Max(200, btnNavBarAssignments.X - 64)
+        X: =40
+        Y: =(cmpNavBar.Height - Self.Height) / 2
+        ZIndex: =3
+
+    btnNavBarLogout As button:
+        BorderColor: =RGBA(255, 255, 255, 0.6)
+        BorderThickness: =1
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        HoverBorderColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.12)
+        OnSelect: =cmpNavBar.OnLogoutSelect()
+        PressedBorderColor: =RGBA(255, 255, 255, 1)
+        PressedColor: =RGBA(255, 255, 255, 1)
+        PressedFill: =RGBA(255, 255, 255, 0.2)
+        RadiusBottomLeft: =6
+        RadiusBottomRight: =6
+        RadiusTopLeft: =6
+        RadiusTopRight: =6
+        Size: =13
+        Text: =nfTxt.logout
+        Tooltip: =nfTxt.logoutTooltip
+        Width: =104
+        X: =cmpNavBar.Width - Self.Width - 24
+        Y: =(cmpNavBar.Height - Self.Height) / 2
+        ZIndex: =4
+
+    btnNavBarUser As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =If(cmpNavBar.ActiveTab = "User", RGBA(255, 255, 255, 1), RGBA(255, 255, 255, 0.8))
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        Fill: =If(cmpNavBar.ActiveTab = "User", RGBA(255, 255, 255, 0.14), RGBA(0, 0, 0, 0))
+        FontWeight: =If(cmpNavBar.ActiveTab = "User", FontWeight.Bold, FontWeight.Semibold)
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverFill: =RGBA(255, 255, 255, 0.12)
+        OnSelect: =cmpNavBar.OnUserSelect()
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =RGBA(255, 255, 255, 1)
+        PressedFill: =RGBA(255, 255, 255, 0.2)
+        RadiusBottomLeft: =6
+        RadiusBottomRight: =6
+        RadiusTopLeft: =6
+        RadiusTopRight: =6
+        Size: =13
+        Text: =nfTxt.navUser
+        Tooltip: =nfTxt.navUserTooltip
+        Width: =96
+        X: =btnNavBarLogout.X - Self.Width - 16
+        Y: =(cmpNavBar.Height - Self.Height) / 2
+        ZIndex: =5
+
+    btnNavBarAssignments As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =If(cmpNavBar.ActiveTab = "Assignments", RGBA(255, 255, 255, 1), RGBA(255, 255, 255, 0.8))
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        Fill: =If(cmpNavBar.ActiveTab = "Assignments", RGBA(255, 255, 255, 0.14), RGBA(0, 0, 0, 0))
+        FontWeight: =If(cmpNavBar.ActiveTab = "Assignments", FontWeight.Bold, FontWeight.Semibold)
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverFill: =RGBA(255, 255, 255, 0.12)
+        OnSelect: =cmpNavBar.OnAssignmentsSelect()
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =RGBA(255, 255, 255, 1)
+        PressedFill: =RGBA(255, 255, 255, 0.2)
+        RadiusBottomLeft: =6
+        RadiusBottomRight: =6
+        RadiusTopLeft: =6
+        RadiusTopRight: =6
+        Size: =13
+        Text: =nfTxt.navAssignments
+        Tooltip: =nfTxt.navAssignTooltip
+        Width: =136
+        X: =btnNavBarUser.X - Self.Width - 8
+        Y: =(cmpNavBar.Height - Self.Height) / 2
+        ZIndex: =6
+
+    recNavBarAssignmentsActive As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(141, 198, 63, 1)
+        Height: =4
+        Visible: =cmpNavBar.ActiveTab = "Assignments"
+        Width: =btnNavBarAssignments.Width - 24
+        X: =btnNavBarAssignments.X + 12
+        Y: =cmpNavBar.Height - Self.Height
+        ZIndex: =7
+
+    recNavBarUserActive As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(141, 198, 63, 1)
+        Height: =4
+        Visible: =cmpNavBar.ActiveTab = "User"
+        Width: =btnNavBarUser.Width - 24
+        X: =btnNavBarUser.X + 12
+        Y: =cmpNavBar.Height - Self.Height
+        ZIndex: =8
+

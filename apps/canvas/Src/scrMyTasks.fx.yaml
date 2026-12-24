@@ -1,0 +1,800 @@
+scrMyTasks As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =RGBA(244, 246, 248, 1)
+    OnVisible: =
+
+    conTasksRoot As groupContainer.horizontalAutoLayoutContainer:
+        DropShadow: =DropShadow.None
+        Fill: =RGBA(244, 246, 248, 1)
+        Height: =Parent.Height
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        LayoutDirection: =LayoutDirection.Vertical
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutMode: =LayoutMode.Auto
+        LayoutOverflowY: =LayoutOverflow.Scroll
+        RadiusBottomLeft: =0
+        RadiusBottomRight: =0
+        RadiusTopLeft: =0
+        RadiusTopRight: =0
+        Width: =Parent.Width
+        ZIndex: =1
+
+        cmpTasksNav As cmpNavBar:
+            AlignInContainer: =AlignInContainer.Stretch
+            Fill: =RGBA(0, 0, 0, 0)
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinWidth: =320
+            OnAssignmentsSelect: =Navigate(scrMyTasks, ScreenTransition.None)
+            OnLogoutSelect: =Exit(true)
+            OnUserSelect: =Navigate(scrUserProfile, ScreenTransition.None)
+            Width: =Parent.Width
+            ZIndex: =1
+
+        conTasksContent As groupContainer.horizontalAutoLayoutContainer:
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: |-
+                =If(conTasksRoot.Width >= 900, 48, 32) + conTasksHeading.Height + 16 + conTasksFilters.Height + 16 +
+                conTasksListCard.Height + If(conTasksEmptyCard.Visible, 16 + conTasksEmptyCard.Height, 0)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =If(conTasksRoot.Width >= 900, 24, 16)
+            PaddingLeft: =If(conTasksRoot.Width >= 900, 24, 16)
+            PaddingRight: =If(conTasksRoot.Width >= 900, 24, 16)
+            PaddingTop: =If(conTasksRoot.Width >= 900, 24, 16)
+            ZIndex: =2
+
+            conTasksHeading As groupContainer.horizontalAutoLayoutContainer:
+                DropShadow: =DropShadow.None
+                FillPortions: =0
+                Height: |-
+                    =If(
+                        conTasksRoot.Width >= 900,
+                        lblTasksGreeting.Height + 4 + 24,
+                        lblTasksGreeting.Height + 4 + 24 + 8 + 20
+                    )
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =If(conTasksRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                LayoutGap: =If(conTasksRoot.Width >= 900, 16, 8)
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                ZIndex: =1
+
+                conTasksHeadText As groupContainer.horizontalAutoLayoutContainer:
+                    DropShadow: =DropShadow.None
+                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                    LayoutDirection: =LayoutDirection.Vertical
+                    LayoutGap: =4
+                    LayoutGridColumnMinWidth: =0
+                    LayoutGridColumns: =6
+                    LayoutGridRowMinHeight: =0
+                    LayoutGridRows: =6
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    LayoutMode: =LayoutMode.Auto
+                    ZIndex: =4
+
+                    lblTasksGreeting As modernText:
+                        AccessibleLabel: =Self.Text
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderStyle: =""
+                        Color: =RGBA(0, 18, 107, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Bold
+                        Height: |-
+                            =If(
+                                conTasksRoot.Width >= 900,
+                                If(Len(Self.Text) <= 34, 36, 72),
+                                If(Len(Self.Text) <= 18, 36, Len(Self.Text) <= 36, 72, 108)
+                            )
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =24
+                        Text: |-
+                            =With(
+                                {
+                                    firstName: Coalesce(Trim(nfCurrentUser.'First Name'), First(Split(Trim(User().FullName), " ")).Value),
+                                    fullName: Coalesce(Trim(nfCurrentUser.'Full Name'), Trim(User().FullName))
+                                },
+                                If(
+                                    !IsBlank(firstName), nfTxt.welcomePrefix & firstName & "!",
+                                    !IsBlank(fullName), nfTxt.welcomePrefix & fullName & "!",
+                                    nfTxt.welcome
+                                )
+                            )
+                        VerticalAlign: =VerticalAlign.Top
+                        ZIndex: =5
+
+                    lblTasksSubtitle As modernText:
+                        AccessibleLabel: =Self.Text
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderStyle: =""
+                        Color: =RGBA(102, 102, 102, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =nfTxt.pendingSubtitle
+                        Wrap: =false
+                        ZIndex: =6
+
+                lblTasksDate As modernText:
+                    AccessibleLabel: =nfTxt.todayIs & Self.Text
+                    Align: =If(conTasksRoot.Width >= 900, Align.Right, Align.Left)
+                    AlignInContainer: =AlignInContainer.Stretch
+                    BorderStyle: =""
+                    Color: =RGBA(102, 102, 102, 1)
+                    Font: =Font.'Open Sans'
+                    Height: =20
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    PaddingTop: =If(conTasksRoot.Width >= 900, 10, 0)
+                    Size: =12
+                    Text: =Text(Today(), nfTxt.dateFormat, nfTxt.dateLocale)
+                    VerticalAlign: =VerticalAlign.Top
+                    Width: =280
+                    Wrap: =false
+                    ZIndex: =7
+
+            conTasksFilters As groupContainer.horizontalAutoLayoutContainer:
+                DropShadow: =DropShadow.None
+                FillPortions: =0
+                Height: =40
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGap: =12
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                ZIndex: =2
+
+                drpTasksStatus As modernDropdown:
+                    AccessibleLabel: =nfTxt.filterStatus
+                    AlignInContainer: =AlignInContainer.Center
+                    Appearance: =Appearance.Outline
+                    BorderStyle: =""
+                    Color: =RGBA(50, 49, 48, 1)
+                    Default: |-
+                        =LookUp(Table({Value: "All statuses", Label: nfTxt.allStatuses}, {Value: "Assigned", Label: nfTxt.stAssigned}, {Value: "In Progress", Label: nfTxt.stInProgress}, {Value: "Returned", Label: nfTxt.stReturned}), Value = "All statuses")
+                    Fill: =RGBA(255, 255, 255, 1)
+                    Font: =Font.'Open Sans'
+                    Height: =40
+                    ItemDisplayText: =ThisItem.Label
+                    Items: |-
+                        =Table({Value: "All statuses", Label: nfTxt.allStatuses}, {Value: "Assigned", Label: nfTxt.stAssigned}, {Value: "In Progress", Label: nfTxt.stInProgress}, {Value: "Returned", Label: nfTxt.stReturned})
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =40
+                    LayoutMinWidth: =140
+                    Required: =false
+                    ValidationState: =ValidationState.None
+                    Width: =If(conTasksRoot.Width >= 900, 200, Max(140, (Parent.Width - 12 - If(btnTasksClearFilters.Visible, 12 + 96, 0)) / 2))
+                    ZIndex: =42
+
+                drpTasksPriority As modernDropdown:
+                    AccessibleLabel: =nfTxt.filterPriority
+                    AlignInContainer: =AlignInContainer.Center
+                    Appearance: =Appearance.Outline
+                    BorderStyle: =""
+                    Color: =RGBA(50, 49, 48, 1)
+                    Default: |-
+                        =LookUp(Table({Value: "All priorities", Label: nfTxt.allPriorities}, {Value: "Low", Label: nfTxt.prLow}, {Value: "Normal", Label: nfTxt.prNormal}, {Value: "High", Label: nfTxt.prHigh}, {Value: "Urgent", Label: nfTxt.prUrgent}), Value = "All priorities")
+                    Fill: =RGBA(255, 255, 255, 1)
+                    Font: =Font.'Open Sans'
+                    Height: =40
+                    ItemDisplayText: =ThisItem.Label
+                    Items: |-
+                        =Table({Value: "All priorities", Label: nfTxt.allPriorities}, {Value: "Low", Label: nfTxt.prLow}, {Value: "Normal", Label: nfTxt.prNormal}, {Value: "High", Label: nfTxt.prHigh}, {Value: "Urgent", Label: nfTxt.prUrgent})
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =40
+                    LayoutMinWidth: =140
+                    Required: =false
+                    ValidationState: =ValidationState.None
+                    Width: =If(conTasksRoot.Width >= 900, 200, Max(140, (Parent.Width - 12 - If(btnTasksClearFilters.Visible, 12 + 96, 0)) / 2))
+                    ZIndex: =43
+
+                btnTasksClearFilters As modernButton:
+                    AccessibleLabel: =nfTxt.clearFilters
+                    AlignInContainer: =AlignInContainer.Center
+                    Appearance: =ButtonAppearance.Subtle
+                    BorderStyle: =""
+                    Color: =RGBA(0, 18, 107, 1)
+                    Font: =Font.'Open Sans'
+                    FontWeight: =FontWeight.Semibold
+                    Height: =40
+                    Layout: =ButtonLayout.TextOnly
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =40
+                    OnSelect: |-
+                        =Reset(drpTasksStatus);
+                        Reset(drpTasksPriority)
+                    Size: =14
+                    Text: =nfTxt.clearFilters
+                    Visible: =(Coalesce(drpTasksStatus.Selected.Value, "All statuses") <> "All statuses" || Coalesce(drpTasksPriority.Selected.Value, "All priorities") <> "All priorities")
+                    ZIndex: =44
+
+                lblTasksCount As modernText:
+                    AccessibleLabel: =Self.Text
+                    Align: =Align.Right
+                    AlignInContainer: =AlignInContainer.Center
+                    BorderStyle: =""
+                    Color: =RGBA(102, 102, 102, 1)
+                    FillPortions: =1
+                    Font: =Font.'Open Sans'
+                    Height: =20
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    PaddingTop: =0
+                    Size: =12
+                    Text: =galTasks.AllItemsCount & If(galTasks.AllItemsCount = 1, nfTxt.taskSingular, nfTxt.taskPlural)
+                    Visible: =conTasksRoot.Width >= 900
+                    Wrap: =false
+                    ZIndex: =45
+
+            conTasksListCard As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =RGBA(225, 229, 235, 1)
+                BorderThickness: =If(galTasks.AllItemsCount = 0, 0, 1)
+                Fill: =RGBA(255, 255, 255, 1)
+                FillPortions: =0
+                Height: =If(galTasks.AllItemsCount = 0, 0, conTasksTableHeader.Height + galTasks.Height + 2)
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                RadiusBottomLeft: =8
+                RadiusBottomRight: =8
+                RadiusTopLeft: =8
+                RadiusTopRight: =8
+                ZIndex: =3
+
+                conTasksTableHeader As groupContainer.manualLayoutContainer:
+                    DropShadow: =DropShadow.None
+                    Fill: =RGBA(248, 249, 251, 1)
+                    FillPortions: =0
+                    Height: =44
+                    LayoutGridColumnMinWidth: =0
+                    LayoutGridColumns: =6
+                    LayoutGridRowMinHeight: =0
+                    LayoutGridRows: =6
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    RadiusBottomLeft: =0
+                    RadiusBottomRight: =0
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    ZIndex: =1
+
+                    lblTasksHdrTask As modernText:
+                        AccessibleLabel: =Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(96, 104, 120, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =nfTxt.colTask
+                        Width: =If((galTasks.TemplateWidth >= 760), galTasks.TemplateWidth * 0.36 - 24, 200)
+                        Wrap: =false
+                        X: =16
+                        ZIndex: =35
+
+                    lblTasksHdrStatus As modernText:
+                        AccessibleLabel: =Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(96, 104, 120, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =nfTxt.colStatus
+                        Visible: =(galTasks.TemplateWidth >= 760)
+                        Width: =110
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth * 0.36
+                        ZIndex: =36
+
+                    lblTasksHdrPriority As modernText:
+                        AccessibleLabel: =Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(96, 104, 120, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =nfTxt.colPriority
+                        Visible: =(galTasks.TemplateWidth >= 760)
+                        Width: =100
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth * 0.50
+                        ZIndex: =37
+
+                    lblTasksHdrDue As modernText:
+                        AccessibleLabel: =Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(96, 104, 120, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =nfTxt.colDueDate
+                        Visible: =(galTasks.TemplateWidth >= 760)
+                        Width: =Max(0, galTasks.TemplateWidth - 16 - 104 - 8 - 84 - 12 - galTasks.TemplateWidth * 0.62)
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth * 0.62
+                        ZIndex: =38
+
+                    lblTasksHdrActions As modernText:
+                        AccessibleLabel: =Self.Text
+                        Align: =Align.Right
+                        BorderStyle: =""
+                        Color: =RGBA(96, 104, 120, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =nfTxt.colActions
+                        Width: =196
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth - 16 - 104 - 8 - 84
+                        ZIndex: =39
+
+                    rectTasksHdrDivider As rectangle:
+                        BorderColor: =App.Theme.Colors.Darker40
+                        Fill: =RGBA(225, 229, 235, 1)
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =Parent.Height - 1
+                        ZIndex: =40
+
+                galTasks As gallery.galleryVertical:
+                    '#CopilotOverlayLabel': ="Filtrada"
+                    AccessibleLabel: =nfTxt.pendingTasks
+                    DelayItemLoading: =true
+                    Fill: =RGBA(255, 255, 255, 1)
+                    FillPortions: =0
+                    Height: |-
+                        =Max(
+                            260,
+                            conTasksRoot.Height - 64 - If(conTasksRoot.Width >= 900, 48, 32) - conTasksHeading.Height - 16 - conTasksFilters.Height - 16 - 46
+                        )
+                    Items: |-
+                        =With(
+                            {
+                                selStatus: Coalesce(drpTasksStatus.Selected.Value, "All statuses"),
+                                selPriority: Coalesce(drpTasksPriority.Selected.Value, "All priorities")
+                            },
+                            With(
+                                {
+                                    allStatuses: selStatus = "All statuses",
+                                    statusVal: LookUp(Choices('Work Items'.'Work Item Status'), Text(Value) = selStatus).Value,
+                                    allPriorities: selPriority = "All priorities",
+                                    priorityVal: LookUp(Choices('Work Items'.Priority), Text(Value) = selPriority).Value
+                                },
+                                Filter(
+                                    Assignments,
+                                    'Assignment Role' =
+                                        LookUp(
+                                            Choices(Assignments.'Assignment Role'),
+                                            Text(Value) = "Technician"
+                                        ).Value,
+                        
+                                    'Assignment Status' =
+                                        LookUp(
+                                            Choices(Assignments.'Assignment Status'),
+                                            Text(Value) = "Active"
+                                        ).Value,
+                        
+                                    ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds),
+                                    'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
+                                    'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
+                                    'Work Item'.'Work Item Status' = 'Work Item Status'.Returned,
+                                    allStatuses || 'Work Item'.'Work Item Status' = statusVal,
+                                    allPriorities || 'Work Item'.Priority = priorityVal
+                                )
+                            )
+                        )
+                    Layout: =Layout.Vertical
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    LoadingSpinner: =LoadingSpinner.Data
+                    TemplateFill: =If(ThisItem.IsSelected, RGBA(243, 246, 252, 1), RGBA(255, 255, 255, 1))
+                    TemplatePadding: =0
+                    TemplateSize: =64
+                    ZIndex: =46
+
+                    lblTasksRowName As modernText:
+                        AccessibleLabel: =nfTxt.taskPrefix & Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(17, 24, 39, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =ThisItem.'Work Item'.Name
+                        Width: =If((galTasks.TemplateWidth >= 760), galTasks.TemplateWidth * 0.36 - 24, galTasks.TemplateWidth - 16 - 104 - 8 - 84 - 28)
+                        Wrap: =false
+                        X: =16
+                        Y: =11
+                        ZIndex: =47
+
+                    bdgTasksRowPriority As modernText:
+                        AccessibleLabel: =nfTxt.priorityAccPrefix & Self.Text
+                        Align: =Align.Center
+                        BorderStyle: =""
+                        Color: |-
+                            =Switch(
+                                Text(ThisItem.'Work Item'.Priority),
+                                "High", RGBA(154, 52, 18, 1),
+                                "Urgent", RGBA(155, 28, 28, 1),
+                                RGBA(55, 65, 81, 1)
+                            )
+                        Fill: |-
+                            =Switch(
+                                Text(ThisItem.'Work Item'.Priority),
+                                "High", RGBA(255, 237, 213, 1),
+                                "Urgent", RGBA(253, 226, 226, 1),
+                                RGBA(243, 244, 246, 1)
+                            )
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =0
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =12
+                        Text: =Text(ThisItem.'Work Item'.Priority)
+                        Visible: =(galTasks.TemplateWidth >= 760) && !IsBlank(ThisItem.'Work Item'.Priority)
+                        Width: =80
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth * 0.50
+                        Y: =20
+                        ZIndex: =48
+
+                    rectTasksRowDivider As rectangle:
+                        BorderColor: =App.Theme.Colors.Darker40
+                        Fill: =RGBA(238, 240, 244, 1)
+                        Height: =1
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - 1
+                        ZIndex: =49
+
+                    lblTasksRowDue As modernText:
+                        AccessibleLabel: =nfTxt.dueDatePrefix & Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(55, 65, 81, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =If(IsBlank(ThisItem.'Work Item'.'Due On'), "—", Text(ThisItem.'Work Item'.'Due On', DateTimeFormat.ShortDate))
+                        Visible: =(galTasks.TemplateWidth >= 760)
+                        Width: =Max(0, galTasks.TemplateWidth - 16 - 104 - 8 - 84 - 12 - galTasks.TemplateWidth * 0.62)
+                        Wrap: =false
+                        X: =galTasks.TemplateWidth * 0.62
+                        Y: =20
+                        ZIndex: =50
+
+                    lblTasksRowDesc As modernText:
+                        AccessibleLabel: =nfTxt.descriptionPrefix & Self.Text
+                        BorderStyle: =""
+                        Color: =RGBA(107, 114, 128, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =20
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =Coalesce(ThisItem.'Work Item'.Description, nfTxt.noDescription)
+                        Visible: =(galTasks.TemplateWidth >= 760)
+                        Width: =lblTasksRowName.Width
+                        Wrap: =false
+                        X: =16
+                        Y: =33
+                        ZIndex: =51
+
+                    btnTasksDetail As modernButton:
+                        AccessibleLabel: =nfTxt.openDetailsFor & ThisItem.'Work Item'.Name
+                        Appearance: =ButtonAppearance.Outline
+                        BorderStyle: =""
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Layout: =ButtonLayout.TextOnly
+                        OnSelect: |-
+                            =Set(varSelectedWorkItem, ThisItem.'Work Item');
+                            Navigate(frmWorkReport, ScreenTransition.Cover)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =13
+                        Text: =nfTxt.detail
+                        Width: =84
+                        X: =galTasks.TemplateWidth - 16 - 104 - 8 - 84
+                        Y: =16
+                        ZIndex: =52
+
+                    bdgTasksRowStatus As modernText:
+                        AccessibleLabel: =nfTxt.statusPrefix & Self.Text
+                        Align: =Align.Center
+                        BorderStyle: =""
+                        Color: |-
+                            =Switch(
+                              ThisItem.'Work Item'.'Work Item Status',
+                              'Work Item Status'.Assigned, RGBA(0, 18, 107, 1),
+                              'Work Item Status'.'In Progress', RGBA(122, 89, 0, 1),
+                              'Work Item Status'.Returned, RGBA(155, 28, 28, 1),
+                              RGBA(31, 94, 38, 1)
+                            )
+                        Fill: |-
+                            =Switch(
+                              ThisItem.'Work Item'.'Work Item Status',
+                              'Work Item Status'.Assigned, RGBA(230, 236, 255, 1),
+                              'Work Item Status'.'In Progress', RGBA(255, 243, 205, 1),
+                              'Work Item Status'.Returned, RGBA(253, 226, 226, 1),
+                              RGBA(225, 242, 214, 1)
+                            )
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =0
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =12
+                        Text: =Text(ThisItem.'Work Item'.'Work Item Status')
+                        Width: =100
+                        Wrap: =false
+                        X: =If((galTasks.TemplateWidth >= 760), galTasks.TemplateWidth * 0.36, 16)
+                        Y: =If((galTasks.TemplateWidth >= 760), 20, 34)
+                        ZIndex: =53
+
+                    btnTasksStart As modernButton:
+                        AccessibleLabel: =Self.Text & nfTxt.workOnSep & ThisItem.'Work Item'.Name
+                        BasePaletteColor: =RGBA(0, 18, 107, 1)
+                        BorderStyle: =""
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Layout: =ButtonLayout.TextOnly
+                        OnSelect: |-
+                            =Set(
+                                varSelectedWorkItem,
+                                If(
+                                    ThisItem.'Work Item'.'Work Item Status' =
+                                        'Work Item Status'.Assigned ||
+                                    ThisItem.'Work Item'.'Work Item Status' =
+                                        'Work Item Status'.Returned,
+                            
+                                    IfError(
+                                        Patch(
+                                            'Work Items',
+                                            ThisItem.'Work Item',
+                                            {
+                                                'Work Item Status':
+                                                    'Work Item Status'.'In Progress',
+                                                'Started On':
+                                                    Coalesce(ThisItem.'Work Item'.'Started On', Now())
+                                            }
+                                        ),
+                                        Notify(
+                                            nfTxt.errStart & FirstError.Message,
+                                            NotificationType.Error,
+                                            5000
+                                        );
+                                        Blank()
+                                    ),
+                            
+                                    ThisItem.'Work Item'
+                                )
+                            );
+                            
+                            If(
+                                !IsBlank(varSelectedWorkItem),
+                            
+                                Notify(
+                                    If(
+                                        ThisItem.'Work Item'.'Work Item Status' =
+                                            'Work Item Status'.'In Progress',
+                                        nfTxt.alreadyInProgress,
+                                        nfTxt.okStarted
+                                    ),
+                                    NotificationType.Success,
+                                    3000
+                                );
+                            
+                                Refresh('Work Items');
+                                Refresh(Assignments);
+                            
+                                Navigate(
+                                    frmWorkReport,
+                                    ScreenTransition.Cover
+                                )
+                            )
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =13
+                        Text: =If(ThisItem.'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress', nfTxt.continue, nfTxt.start)
+                        Width: =104
+                        X: =galTasks.TemplateWidth - 16 - 104
+                        Y: =16
+                        ZIndex: =54
+
+            conTasksEmptyCard As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =RGBA(225, 229, 235, 1)
+                BorderThickness: =1
+                Fill: =RGBA(255, 255, 255, 1)
+                FillPortions: =0
+                Height: =If(conTasksRoot.Width >= 900, 32, 24) + 28 + 4 + 20
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGap: =4
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                PaddingBottom: =If(conTasksRoot.Width >= 900, 16, 12)
+                PaddingLeft: =If(conTasksRoot.Width >= 900, 16, 12)
+                PaddingRight: =If(conTasksRoot.Width >= 900, 16, 12)
+                PaddingTop: =If(conTasksRoot.Width >= 900, 16, 12)
+                RadiusBottomLeft: =8
+                RadiusBottomRight: =8
+                RadiusTopLeft: =8
+                RadiusTopRight: =8
+                Visible: =galTasks.AllItemsCount = 0
+                ZIndex: =4
+
+                lblTasksEmptyTitle As modernText:
+                    AccessibleLabel: =Self.Text
+                    AlignInContainer: =AlignInContainer.Stretch
+                    BorderStyle: =""
+                    Color: =RGBA(0, 18, 107, 1)
+                    Font: =Font.'Open Sans'
+                    FontWeight: =FontWeight.Semibold
+                    Height: =28
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    PaddingTop: =0
+                    Size: =18
+                    Text: =If((Coalesce(drpTasksStatus.Selected.Value, "All statuses") <> "All statuses" || Coalesce(drpTasksPriority.Selected.Value, "All priorities") <> "All priorities"), nfTxt.noFilterMatch, nfTxt.noPending)
+                    Wrap: =false
+                    ZIndex: =24
+
+                lblTasksEmptyCaption As modernText:
+                    AccessibleLabel: =Self.Text
+                    AlignInContainer: =AlignInContainer.Stretch
+                    BorderStyle: =""
+                    Color: =RGBA(102, 102, 102, 1)
+                    Font: =Font.'Open Sans'
+                    Height: =20
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    PaddingTop: =0
+                    Size: =12
+                    Text: =If((Coalesce(drpTasksStatus.Selected.Value, "All statuses") <> "All statuses" || Coalesce(drpTasksPriority.Selected.Value, "All priorities") <> "All priorities"), nfTxt.noFilterMatchHint, nfTxt.noPendingHint)
+                    Wrap: =false
+                    ZIndex: =25
+

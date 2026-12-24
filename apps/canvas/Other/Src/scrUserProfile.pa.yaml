@@ -1,0 +1,1008 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrUserProfile:
+    Properties:
+      Fill: =RGBA(244, 246, 248, 1)
+      OnVisible: |-
+        =UpdateContext({locProfActive: Blank(), locProfInProgress: Blank(), locProfReturned: Blank(), locProfReports: Blank()});
+        If(
+            !IsBlank(nfCurrentUser),
+            Refresh(Assignments);
+            Refresh('Work Items');
+            Refresh('Work Reports');
+            With(
+                {
+                    profBase: Filter(
+                        Assignments,
+                        'Assignment Role' = LookUp(Choices(Assignments.'Assignment Role'), Text(Value) = "Technician").Value &&
+                        'Assignment Status' = LookUp(Choices(Assignments.'Assignment Status'), Text(Value) = "Active").Value &&
+                        ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds) &&
+                        (
+                            'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
+                            'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
+                            'Work Item'.'Work Item Status' = 'Work Item Status'.Returned
+                        )
+                    )
+                },
+                UpdateContext(
+                    {
+                        locProfActive: CountRows(profBase),
+                        locProfInProgress: CountRows(Filter(profBase, 'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress')),
+                        locProfReturned: CountRows(Filter(profBase, 'Work Item'.'Work Item Status' = 'Work Item Status'.Returned))
+                    }
+                )
+            );
+            UpdateContext(
+                {
+                    locProfReports: CountRows(
+                        Filter(
+                            'Work Reports',
+                            'Author User'.User = nfCurrentUser.User &&
+                            'Report Status' <> LookUp(Choices('Work Reports'.'Report Status'), Text(Value) = "Draft").Value
+                        )
+                    )
+                }
+            )
+        )
+    Children:
+      - conProfRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 246, 248, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width
+          Children:
+            - cmpProfNav:
+                Control: CanvasComponent
+                ComponentName: cmpNavBar
+                Properties:
+                  ActiveTab: ="User"
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =64
+                  LayoutMinHeight: =64
+                  LayoutMinWidth: =320
+                  OnAssignmentsSelect: =Navigate(scrMyTasks, ScreenTransition.None)
+                  OnLogoutSelect: =Exit(true)
+                  OnUserSelect: =Navigate(scrUserProfile, ScreenTransition.None)
+                  Title: =nfTxt.appTitle
+                  Width: =Parent.Width
+            - conProfContent:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: |-
+                    =2 * If(conProfRoot.Width >= 900, 24, 16) +
+                    conProfHeader.Height + 16 +
+                    If(
+                        IsBlank(nfCurrentUser),
+                        conProfNoUser.Height + 16,
+                        conProfIdentity.Height + 16 + conProfKpis.Height + 16 + conProfDetails.Height + 16
+                    ) +
+                    conProfActions.Height
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =If(conProfRoot.Width >= 900, 24, 16)
+                  PaddingLeft: =If(conProfRoot.Width >= 900, 24, 16)
+                  PaddingRight: =If(conProfRoot.Width >= 900, 24, 16)
+                  PaddingTop: =If(conProfRoot.Width >= 900, 24, 16)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Width: =Parent.Width
+                Children:
+                  - conProfHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - btnProfBack:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: =nfTxt.backToAssignments
+                              AlignInContainer: =AlignInContainer.Center
+                              Appearance: =ButtonAppearance.Secondary
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =44
+                              Layout: =ButtonLayout.TextOnly
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =104
+                              OnSelect: =Navigate(scrMyTasks, ScreenTransition.UnCover)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =14
+                              Text: =nfTxt.back
+                              Width: =104
+                        - lblProfTitle:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(0, 18, 107, 1)
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Bold
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =24
+                              Text: =nfTxt.myProfile
+                              Wrap: =false
+                  - conProfNoUser:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(225, 229, 235, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =2 * If(conProfRoot.Width >= 900, 16, 12) + 36 + 4 + lblProfNoUserMsg.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingLeft: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingRight: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingTop: =If(conProfRoot.Width >= 900, 16, 12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =IsBlank(nfCurrentUser)
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - lblProfNoUserTitle:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              LayoutMinHeight: =36
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =nfTxt.profileNotFound
+                              Width: =conProfNoUser.Width - 2 * If(conProfRoot.Width >= 900, 16, 12)
+                              Wrap: =false
+                        - lblProfNoUserMsg:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =RGBA(50, 49, 48, 1)
+                              Font: =Font.'Open Sans'
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =User().FullName & " (" & User().Email & nfTxt.noUserRecord
+                              Width: =conProfNoUser.Width - 2 * If(conProfRoot.Width >= 900, 16, 12)
+                  - conProfIdentity:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(225, 229, 235, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: |-
+                          =2 * If(conProfRoot.Width >= 900, 16, 12) +
+                          If(
+                              conProfRoot.Width >= 900,
+                              Max(96, conProfIdentText.Height),
+                              80 + 16 + conProfIdentText.Height
+                          )
+                        LayoutAlignItems: =If(conProfRoot.Width >= 900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                        LayoutDirection: =If(conProfRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingLeft: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingRight: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingTop: =If(conProfRoot.Width >= 900, 16, 12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!IsBlank(nfCurrentUser)
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - avtProfPhoto:
+                            Control: ModernAvatar@1.1.2
+                            Properties:
+                              AccessibleLabel: =nfTxt.profilePhotoOf & nfCurrentUser.'Full Name'
+                              AlignInContainer: =AlignInContainer.Center
+                              Appearance: =AvatarColor.Navy
+                              Badge: =PresenceBadge.None
+                              Height: =If(conProfRoot.Width >= 900, 96, 80)
+                              Image: =nfCurrentUser.'Entity Image'
+                              Name: =nfCurrentUser.'Full Name'
+                              Width: =If(conProfRoot.Width >= 900, 96, 80)
+                        - conProfIdentText:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =lblProfName.Height + lblProfJob.Height + lblProfEmail.Height + 2 * 4
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: |-
+                                =If(
+                                    conProfRoot.Width >= 900,
+                                    conProfIdentity.Width - 2 * 16 - 96 - 16,
+                                    conProfIdentity.Width - 2 * 12
+                                )
+                            Children:
+                              - lblProfName:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Align: =If(conProfRoot.Width >= 900, Align.Left, Align.Center)
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =RGBA(0, 18, 107, 1)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =22
+                                    Text: =nfCurrentUser.'Full Name'
+                                    Width: =conProfIdentText.Width
+                              - lblProfJob:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Align: =If(conProfRoot.Width >= 900, Align.Left, Align.Center)
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =RGBA(102, 102, 102, 1)
+                                    Font: =Font.'Open Sans'
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Coalesce(nfCurrentUser.'Job Title', "—")
+                                    Width: =conProfIdentText.Width
+                              - lblProfEmail:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AccessibleLabel: =Self.Text
+                                    Align: =If(conProfRoot.Width >= 900, Align.Left, Align.Center)
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    Font: =Font.'Open Sans'
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Coalesce(nfCurrentUser.'Primary Email', "—")
+                                    Width: =conProfIdentText.Width
+                  - conProfKpis:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(conProfRoot.Width >= 900, 96, 2 * 96 + 16)
+                        LayoutDirection: =If(conProfRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =!IsBlank(nfCurrentUser)
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - conProfKpiRowA:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =96
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =16
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(conProfRoot.Width >= 900, (conProfKpis.Width - 16) / 2, conProfKpis.Width)
+                            Children:
+                              - conProfKpiActive:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(225, 229, 235, 1)
+                                    BorderThickness: =1
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    FillPortions: =0
+                                    Height: =96
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Width: =(conProfKpiRowA.Width - 16) / 2
+                                  Children:
+                                    - lblProfKpiActiveValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =40
+                                          LayoutMinHeight: =40
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =24
+                                          Text: =If(IsBlank(locProfActive), "…", Text(locProfActive))
+                                          Width: =conProfKpiActive.Width - 24
+                                          Wrap: =false
+                                    - lblProfKpiActiveCaption:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =28
+                                          LayoutMinHeight: =28
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.activeTasks
+                                          Width: =conProfKpiActive.Width - 24
+                                          Wrap: =false
+                              - conProfKpiInProgress:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(225, 229, 235, 1)
+                                    BorderThickness: =1
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    FillPortions: =0
+                                    Height: =96
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Width: =(conProfKpiRowA.Width - 16) / 2
+                                  Children:
+                                    - lblProfKpiInProgressValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =40
+                                          LayoutMinHeight: =40
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =24
+                                          Text: =If(IsBlank(locProfInProgress), "…", Text(locProfInProgress))
+                                          Width: =conProfKpiInProgress.Width - 24
+                                          Wrap: =false
+                                    - lblProfKpiInProgressCaption:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =28
+                                          LayoutMinHeight: =28
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.inProgress
+                                          Width: =conProfKpiInProgress.Width - 24
+                                          Wrap: =false
+                        - conProfKpiRowB:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =96
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =16
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(conProfRoot.Width >= 900, (conProfKpis.Width - 16) / 2, conProfKpis.Width)
+                            Children:
+                              - conProfKpiReturned:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(225, 229, 235, 1)
+                                    BorderThickness: =1
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    FillPortions: =0
+                                    Height: =96
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Width: =(conProfKpiRowB.Width - 16) / 2
+                                  Children:
+                                    - lblProfKpiReturnedValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =40
+                                          LayoutMinHeight: =40
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =24
+                                          Text: =If(IsBlank(locProfReturned), "…", Text(locProfReturned))
+                                          Width: =conProfKpiReturned.Width - 24
+                                          Wrap: =false
+                                    - lblProfKpiReturnedCaption:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =28
+                                          LayoutMinHeight: =28
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.returned
+                                          Width: =conProfKpiReturned.Width - 24
+                                          Wrap: =false
+                              - conProfKpiReports:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(225, 229, 235, 1)
+                                    BorderThickness: =1
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    FillPortions: =0
+                                    Height: =96
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =12
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =12
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Width: =(conProfKpiRowB.Width - 16) / 2
+                                  Children:
+                                    - lblProfKpiReportsValue:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(0, 18, 107, 1)
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =40
+                                          LayoutMinHeight: =40
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =24
+                                          Text: =If(IsBlank(locProfReports), "…", Text(locProfReports))
+                                          Width: =conProfKpiReports.Width - 24
+                                          Wrap: =false
+                                    - lblProfKpiReportsCaption:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AccessibleLabel: =Self.Text
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(102, 102, 102, 1)
+                                          Font: =Font.'Open Sans'
+                                          Height: =28
+                                          LayoutMinHeight: =28
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =nfTxt.reportsSubmitted
+                                          Width: =conProfKpiReports.Width - 24
+                                          Wrap: =false
+                  - conProfDetails:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(225, 229, 235, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =2 * If(conProfRoot.Width >= 900, 16, 12) + 36 + 12 + conProfDetailGrid.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingLeft: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingRight: =If(conProfRoot.Width >= 900, 16, 12)
+                        PaddingTop: =If(conProfRoot.Width >= 900, 16, 12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!IsBlank(nfCurrentUser)
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - lblProfDetailsTitle:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              LayoutMinHeight: =36
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =nfTxt.contactOrg
+                              Width: =conProfDetails.Width - 2 * If(conProfRoot.Width >= 900, 16, 12)
+                              Wrap: =false
+                        - conProfDetailGrid:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: |-
+                                =If(
+                                    conProfRoot.Width >= 900,
+                                    Max(conProfDetailColA.Height, conProfDetailColB.Height),
+                                    conProfDetailColA.Height + 12 + conProfDetailColB.Height
+                                )
+                              LayoutDirection: =If(conProfRoot.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                              LayoutGap: =If(conProfRoot.Width >= 900, 24, 12)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =conProfDetails.Width - 2 * If(conProfRoot.Width >= 900, 16, 12)
+                            Children:
+                              - conProfDetailColA:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =conProfPairMainPhone.Height + conProfPairMobile.Height + conProfPairCity.Height + 2 * 12
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =12
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Width: =If(conProfRoot.Width >= 900, (conProfDetailGrid.Width - 24) / 2, conProfDetailGrid.Width)
+                                  Children:
+                                    - conProfPairMainPhone:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =24 + 4 + lblProfMainPhoneValue.Height
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =conProfDetailColA.Width
+                                        Children:
+                                          - lblProfMainPhoneLabel:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =RGBA(102, 102, 102, 1)
+                                                Font: =Font.'Open Sans'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =24
+                                                LayoutMinHeight: =24
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =nfTxt.mainPhone
+                                                Width: =conProfDetailColA.Width
+                                                Wrap: =false
+                                          - lblProfMainPhoneValue:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                AutoHeight: =true
+                                                Color: =RGBA(50, 49, 48, 1)
+                                                Font: =Font.'Open Sans'
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =14
+                                                Text: =Coalesce(nfCurrentUser.'Main Phone', "—")
+                                                Width: =conProfDetailColA.Width
+                                    - conProfPairMobile:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =24 + 4 + lblProfMobileValue.Height
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =conProfDetailColA.Width
+                                        Children:
+                                          - lblProfMobileLabel:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =RGBA(102, 102, 102, 1)
+                                                Font: =Font.'Open Sans'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =24
+                                                LayoutMinHeight: =24
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =nfTxt.mobilePhone
+                                                Width: =conProfDetailColA.Width
+                                                Wrap: =false
+                                          - lblProfMobileValue:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                AutoHeight: =true
+                                                Color: =RGBA(50, 49, 48, 1)
+                                                Font: =Font.'Open Sans'
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =14
+                                                Text: =Coalesce(nfCurrentUser.'Mobile Phone', "—")
+                                                Width: =conProfDetailColA.Width
+                                    - conProfPairCity:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =24 + 4 + lblProfCityValue.Height
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =conProfDetailColA.Width
+                                        Children:
+                                          - lblProfCityLabel:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =RGBA(102, 102, 102, 1)
+                                                Font: =Font.'Open Sans'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =24
+                                                LayoutMinHeight: =24
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =nfTxt.city
+                                                Width: =conProfDetailColA.Width
+                                                Wrap: =false
+                                          - lblProfCityValue:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                AutoHeight: =true
+                                                Color: =RGBA(50, 49, 48, 1)
+                                                Font: =Font.'Open Sans'
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =14
+                                                Text: =Coalesce(nfCurrentUser.City, "—")
+                                                Width: =conProfDetailColA.Width
+                              - conProfDetailColB:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =conProfPairManager.Height + conProfPairBusinessUnit.Height + 12
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =12
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Width: =If(conProfRoot.Width >= 900, (conProfDetailGrid.Width - 24) / 2, conProfDetailGrid.Width)
+                                  Children:
+                                    - conProfPairManager:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =24 + 4 + lblProfManagerValue.Height
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =conProfDetailColB.Width
+                                        Children:
+                                          - lblProfManagerLabel:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =RGBA(102, 102, 102, 1)
+                                                Font: =Font.'Open Sans'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =24
+                                                LayoutMinHeight: =24
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =nfTxt.manager
+                                                Width: =conProfDetailColB.Width
+                                                Wrap: =false
+                                          - lblProfManagerValue:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                AutoHeight: =true
+                                                Color: =RGBA(50, 49, 48, 1)
+                                                Font: =Font.'Open Sans'
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =14
+                                                Text: =Coalesce(nfCurrentUser.Manager.'Full Name', "—")
+                                                Width: =conProfDetailColB.Width
+                                    - conProfPairBusinessUnit:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =24 + 4 + lblProfBusinessUnitValue.Height
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =conProfDetailColB.Width
+                                        Children:
+                                          - lblProfBusinessUnitLabel:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =RGBA(102, 102, 102, 1)
+                                                Font: =Font.'Open Sans'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =24
+                                                LayoutMinHeight: =24
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =nfTxt.userName
+                                                Width: =conProfDetailColB.Width
+                                                Wrap: =false
+                                          - lblProfBusinessUnitValue:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AccessibleLabel: =Self.Text
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                AutoHeight: =true
+                                                Color: =RGBA(50, 49, 48, 1)
+                                                Font: =Font.'Open Sans'
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =14
+                                                Text: =Coalesce(nfCurrentUser.'User Name', "—")
+                                                Width: =conProfDetailColB.Width
+                  - conProfActions:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutJustifyContent: =If(conProfRoot.Width >= 900, LayoutJustifyContent.End, LayoutJustifyContent.Start)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =conProfContent.Width - 2 * If(conProfRoot.Width >= 900, 24, 16)
+                      Children:
+                        - btnProfLogout:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: =nfTxt.logoutAcc
+                              AlignInContainer: =AlignInContainer.Center
+                              BasePaletteColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(255, 255, 255, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =44
+                              Layout: =ButtonLayout.TextOnly
+                              LayoutMinHeight: =44
+                              OnSelect: =Exit(true)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =14
+                              Text: =nfTxt.logout
+                              Width: =If(conProfRoot.Width >= 900, 160, conProfActions.Width)

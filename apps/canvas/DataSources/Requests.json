@@ -1,0 +1,180 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_requests",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_request",
+    "MaxGetRowsCount": 500,
+    "Name": "Requests",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "_ownerid_value": "Owner",
+      "al_applicantaccountid": "Applicant Account",
+      "al_applicantcontactid": "Applicant Contact",
+      "al_closedon": "Closed On",
+      "al_description": "Description",
+      "al_externalreference": "Externalreference",
+      "al_laststatuschangedon": "Last Status Changed On",
+      "al_name": "Name",
+      "al_priority": "Priority",
+      "al_receivedon": "Received On",
+      "al_request_assignment": "Assignments",
+      "al_request_AsyncOperations": "System Jobs",
+      "al_request_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_request_communicationlog": "Communication Logs",
+      "al_request_informationrequest": "Information Requests",
+      "al_request_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_request_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_request_ProcessSession": "Process Sessions",
+      "al_request_resolution": "Resolutions",
+      "al_request_statushistory": "Status Histories",
+      "al_request_SyncErrors": "Sync Errors",
+      "al_request_workitem": "Work Items",
+      "al_requestid": "Request",
+      "al_requestnumber": "Request Number",
+      "al_requeststatus": "Requeststatus",
+      "al_requesttypeid": "Request Type",
+      "al_resolvedon": "Resolved On",
+      "al_routingkey": "Routingkey",
+      "al_sourcechannel": "Sourcechannel",
+      "al_submittedon": "Submitted On",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "overriddencreatedon": "Record Created On",
+      "owningbusinessunit": "Owning Business Unit",
+      "owningteam": "Owning Team",
+      "owninguser": "Owning User",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number"
+    },
+    "PreferredName": "Requests",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Requests (Vistas)",
+    "Name": "_al_request_views",
+    "RelatedEntityName": "Requests",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "0397246f-3140-45d8-bd3c-b1158673a9a5": "Inactive Requests",
+      "21c3e4c7-4247-43cb-952e-a211a331890f": "Active Requests",
+      "241112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Requests",
+      "43699f5e-6274-4c6f-b8c5-67d905fe86ec": "Request Associated View",
+      "50e38007-3f40-4ad9-83fb-6169581ada2b": "Request Advanced Find View",
+      "59379f13-d7b8-44d4-b2fa-1afe7a9e7808": "Request Lookup View",
+      "e41112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Requests Pending Assignment",
+      "e71112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - My Requests",
+      "ea1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - My Team Requests",
+      "ed1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Requests In Review",
+      "f01112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Requests Awaiting Information",
+      "f31112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Requests Pending Final Decision",
+      "f61112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Closed Requests",
+      "f91112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Open Requests"
+    }
+  },
+  {
+    "DisplayName": "Channel",
+    "Name": "al_channel",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Power Pages",
+      "120910001": "Model-driven App",
+      "120910002": "Canvas App",
+      "120910003": "Power Automate",
+      "120910004": "Integration",
+      "120910005": "Administration"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_sourcechannel",
+        "OptionSetReferenceEntityName": "Requests"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_sourcechannel",
+    "RelatedEntityName": "Requests",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status (Requests)",
+    "Name": "al_request_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Requests"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Requests",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Requests)",
+    "Name": "al_request_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Requests"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Requests",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Request Status",
+    "Name": "al_requeststatus",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Draft",
+      "120910001": "Submitted",
+      "120910002": "Assigned to Officer",
+      "120910003": "In Review",
+      "120910004": "More Information Required",
+      "120910005": "Assigned to Technician",
+      "120910006": "In Progress",
+      "120910007": "Work Completed",
+      "120910008": "Returned to Technician",
+      "120910009": "Pending Final Decision",
+      "120910010": "Approved",
+      "120910011": "Rejected",
+      "120910012": "Closed"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_requeststatus",
+        "OptionSetReferenceEntityName": "Requests"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_requeststatus",
+    "RelatedEntityName": "Requests",
+    "Type": "OptionSetInfo"
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_requesttypes",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_requesttype",
+    "Name": "Request Types",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "al_allowsadditionalinfo": "Allowsadditionalinfo",
+      "al_code": "Code",
+      "al_defaultapproverteamid": "Default Approver Team",
+      "al_defaultofficerteamid": "Default Officer Team",
+      "al_defaultpriority": "Defaultpriority",
+      "al_description": "Description",
+      "al_isactive": "Isactive",
+      "al_name": "Name",
+      "al_offlineeligible": "Offlineeligible",
+      "al_portalenabled": "Portalenabled",
+      "al_requesttype_assignmentrule": "Assignment Rules",
+      "al_requesttype_AsyncOperations": "System Jobs",
+      "al_requesttype_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_requesttype_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_requesttype_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_requesttype_ProcessSession": "Process Sessions",
+      "al_requesttype_request": "Requests",
+      "al_requesttype_SyncErrors": "Sync Errors",
+      "al_requesttypeid": "Request Type",
+      "al_requiresfinaldecision": "Requiresfinaldecision",
+      "al_requirestechnicalwork": "Requirestechnicalwork",
+      "al_sortorder": "Sortorder",
+      "al_validfrom": "Valid From",
+      "al_validto": "Valid To",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "organizationid": "Organization Id",
+      "overriddencreatedon": "Record Created On",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number"
+    },
+    "PreferredName": "Request Types",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Request Types (Vistas)",
+    "Name": "_al_requesttype_views",
+    "RelatedEntityName": "Request Types",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "0ee08b16-97df-4613-8d29-0f791f8d0ff0": "Active Request Types",
+      "0f0c3a55-dcc5-45b7-90d4-0938979c165d": "Request Type Associated View",
+      "7e0f12a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Request Types",
+      "b8a8f140-e4fc-4577-942a-78e058669ae7": "Request Type Advanced Find View",
+      "b9266e9f-a109-42b4-88c9-10becdda72aa": "Request Type Lookup View",
+      "e56e75e5-a7ac-4570-9673-845789a16d3f": "Inactive Request Types",
+      "e9574daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Active Request Types"
+    }
+  },
+  {
+    "DisplayName": "Allowsadditionalinfo (Request Types)",
+    "Name": "al_requesttype_al_allowsadditionalinfo",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_allowsadditionalinfo",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_allowsadditionalinfo",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Isactive (Request Types)",
+    "Name": "al_requesttype_al_isactive",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_isactive",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_isactive",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Offlineeligible (Request Types)",
+    "Name": "al_requesttype_al_offlineeligible",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_offlineeligible",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_offlineeligible",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Portalenabled (Request Types)",
+    "Name": "al_requesttype_al_portalenabled",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_portalenabled",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_portalenabled",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Requiresfinaldecision (Request Types)",
+    "Name": "al_requesttype_al_requiresfinaldecision",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_requiresfinaldecision",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_requiresfinaldecision",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Requirestechnicalwork (Request Types)",
+    "Name": "al_requesttype_al_requirestechnicalwork",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_requirestechnicalwork",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_requirestechnicalwork",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status (Request Types)",
+    "Name": "al_requesttype_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Request Types)",
+    "Name": "al_requesttype_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Request Types",
+    "Type": "OptionSetInfo"
+  }
+]

@@ -1,0 +1,532 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {},
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {
+        "Scope_Catch": {
+          "actions": {
+            "Compose_Sanitized_Error": {
+              "inputs": {
+                "category": "@if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_FUNCTIONAL\u0027), 120910001, if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_CONFLICT\u0027), 120910001, if(startsWith(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027\u0027), \u0027CASEFLOW_CONTRACT\u0027), 120910003, if(contains(createArray(408, 429, 500, 502, 503, 504), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910000, if(contains(createArray(401, 403), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910002, if(equals(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0), 400), 120910003, if(contains(createArray(404, 422), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)), 120910001, if(contains(createArray(\u0027WorkflowOperationParametersRuntimeMissingValue\u0027, \u0027InvalidTemplate\u0027, \u0027ExpressionEvaluationFailed\u0027, \u0027WorkflowOperationInputsInvalidProperty\u0027), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027code\u0027], \u0027\u0027)), 120910003, 120910004))))))))",
+                "detail": "@take(concat(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027name\u0027], \u0027Scope_Try\u0027), \u0027 [\u0027, if(equals(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], null), coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027code\u0027], \u0027NoCode\u0027), concat(\u0027HTTP \u0027, string(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027]))), \u0027]: \u0027, coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027Auto-assignment failed\u0027)), 500)",
+                "statusCode": "@coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)"
+              },
+              "runAfter": {
+                "Filter_Failed_Actions": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose"
+            },
+            "Filter_Failed_Actions": {
+              "inputs": {
+                "from": "@union(createArray(actions(\u0027Get_Request\u0027), actions(\u0027Get_RequestType\u0027), actions(\u0027List_AssignmentRules\u0027), actions(\u0027Filter_Valid_XOR_Rules\u0027), actions(\u0027Filter_Specific_Rules\u0027), actions(\u0027Filter_Generic_Rules\u0027), actions(\u0027Compose_Selected_Rule\u0027), actions(\u0027Compose_Candidate\u0027), actions(\u0027Call_AssignCaseWork\u0027), actions(\u0027List_Existing_NoRule_Log\u0027), actions(\u0027Log_No_Matching_Rule\u0027), actions(\u0027Rethrow_Log_No_Matching_Rule\u0027), actions(\u0027Compose_Inactive_RequestType\u0027), actions(\u0027Compose_Skip_Not_Submitted\u0027)), result(\u0027Scope_Try\u0027))",
+                "where": "@or(equals(item()?[\u0027status\u0027], \u0027Failed\u0027), equals(item()?[\u0027status\u0027], \u0027TimedOut\u0027))"
+              },
+              "runAfter": {},
+              "type": "Query"
+            },
+            "Log_AutoAssign_Failure": {
+              "inputs": {
+                "authentication": "@parameters(\u0027$authentication\u0027)",
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord"
+                },
+                "parameters": {
+                  "entityName": "al_communicationlogs",
+                  "item/al_attemptcount": 1,
+                  "item/al_channel": 120910003,
+                  "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                  "item/al_deliverystatus": 120910003,
+                  "item/al_errorcategory": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027category\u0027]",
+                  "item/al_errordetail": "@outputs(\u0027Compose_Sanitized_Error\u0027)?[\u0027detail\u0027]",
+                  "item/al_eventtype": 120910006,
+                  "item/al_idempotencykey": "@concat(\u0027AUTO_ASSIGN_ERR|\u0027, triggerOutputs()?[\u0027body/al_requestid\u0027], \u0027|\u0027, workflow()?[\u0027run\u0027]?[\u0027name\u0027])",
+                  "item/al_lastattempton": "@utcNow()",
+                  "item/al_name": "@concat(\u0027AutoAssign Error - \u0027, coalesce(triggerOutputs()?[\u0027body/al_requestnumber\u0027], triggerOutputs()?[\u0027body/al_requestid\u0027]))",
+                  "item/al_requestid@odata.bind": "@concat(\u0027/al_requests(\u0027, triggerOutputs()?[\u0027body/al_requestid\u0027], \u0027)\u0027)",
+                  "item/al_templatecode": "AUTO_ASSIGN_ERROR"
+                }
+              },
+              "runAfter": {
+                "Compose_Sanitized_Error": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection"
+            }
+          },
+          "runAfter": {
+            "Scope_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Finally": {
+          "actions": {
+            "Check_If_Failed": {
+              "actions": {
+                "Terminate_Failed": {
+                  "inputs": {
+                    "runError": {
+                      "code": "CaseFlowAutoAssignFailed",
+                      "message": "Auto-assignment failed. Inspect al_communicationlog using correlationId."
+                    },
+                    "runStatus": "Failed"
+                  },
+                  "runAfter": {},
+                  "type": "Terminate"
+                }
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@actions(\u0027Scope_Catch\u0027)?[\u0027status\u0027]",
+                    "Skipped"
+                  ]
+                }
+              },
+              "runAfter": {},
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Scope_Catch": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Try": {
+          "actions": {
+            "Check_Still_Submitted": {
+              "actions": {
+                "Check_RequestType_Active": {
+                  "actions": {
+                    "Check_Candidate_Found": {
+                      "actions": {
+                        "Call_AssignCaseWork": {
+                          "inputs": {
+                            "authentication": "@parameters(\u0027$authentication\u0027)",
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "PerformUnboundAction"
+                            },
+                            "parameters": {
+                              "actionName": "al_AssignCaseWork",
+                              "item/AssigneeTeamId": "@outputs(\u0027Compose_Candidate\u0027)?[\u0027assigneeTeamId\u0027]",
+                              "item/AssigneeUserId": "@outputs(\u0027Compose_Candidate\u0027)?[\u0027assigneeUserId\u0027]",
+                              "item/AssignmentKey": "@concat(\u0027ASSIGN_OFFICER|\u0027, outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027], \u0027|INITIAL\u0027)",
+                              "item/AssignmentRole": 120910000,
+                              "item/CorrelationId": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                              "item/Reason": "@outputs(\u0027Compose_Candidate\u0027)?[\u0027reason\u0027]",
+                              "item/RequestId": "@outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027]"
+                            },
+                            "retryPolicy": {
+                              "count": 2,
+                              "interval": "PT15S",
+                              "type": "exponential"
+                            }
+                          },
+                          "runAfter": {},
+                          "type": "OpenApiConnection"
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Check_NoRule_Not_Logged": {
+                            "actions": {
+                              "Conflict_Log_No_Matching_Rule": {
+                                "actions": {
+                                  "Terminate_Duplicate_Log_No_Matching_Rule": {
+                                    "inputs": {
+                                      "runStatus": "Succeeded"
+                                    },
+                                    "runAfter": {},
+                                    "type": "Terminate"
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Rethrow_Log_No_Matching_Rule": {
+                                      "inputs": "@json(concat(\u0027{\u0022rethrow\u0022:\u0027, string(outputs(\u0027Log_No_Matching_Rule\u0027)?[\u0027statusCode\u0027]), \u0027}x\u0027))",
+                                      "runAfter": {},
+                                      "type": "Compose"
+                                    }
+                                  }
+                                },
+                                "expression": {
+                                  "or": [
+                                    {
+                                      "equals": [
+                                        "@outputs(\u0027Log_No_Matching_Rule\u0027)?[\u0027statusCode\u0027]",
+                                        409
+                                      ]
+                                    },
+                                    {
+                                      "equals": [
+                                        "@outputs(\u0027Log_No_Matching_Rule\u0027)?[\u0027statusCode\u0027]",
+                                        412
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "runAfter": {
+                                  "Log_No_Matching_Rule": [
+                                    "Failed"
+                                  ]
+                                },
+                                "type": "If"
+                              },
+                              "Log_No_Matching_Rule": {
+                                "inputs": {
+                                  "authentication": "@parameters(\u0027$authentication\u0027)",
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "CreateRecord"
+                                  },
+                                  "parameters": {
+                                    "entityName": "al_communicationlogs",
+                                    "item/al_attemptcount": 1,
+                                    "item/al_channel": 120910003,
+                                    "item/al_correlationid": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                                    "item/al_deliverystatus": 120910004,
+                                    "item/al_errordetail": "No matching active assignment rule or default officer team; kept in manual assignment queue.",
+                                    "item/al_eventtype": 120910000,
+                                    "item/al_idempotencykey": "@concat(\u0027AUTO_ASSIGN_NO_RULE|\u0027, outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027])",
+                                    "item/al_lastattempton": "@utcNow()",
+                                    "item/al_name": "@concat(\u0027AutoAssign NoRule - \u0027, coalesce(outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestnumber\u0027], outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027]))",
+                                    "item/al_requestid@odata.bind": "@concat(\u0027/al_requests(\u0027, outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027], \u0027)\u0027)",
+                                    "item/al_templatecode": "AUTO_ASSIGN_NO_RULE"
+                                  }
+                                },
+                                "runAfter": {},
+                                "type": "OpenApiConnection"
+                              }
+                            },
+                            "expression": {
+                              "equals": [
+                                "@length(outputs(\u0027List_Existing_NoRule_Log\u0027)?[\u0027body/value\u0027])",
+                                0
+                              ]
+                            },
+                            "runAfter": {
+                              "List_Existing_NoRule_Log": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "If"
+                          },
+                          "List_Existing_NoRule_Log": {
+                            "inputs": {
+                              "authentication": "@parameters(\u0027$authentication\u0027)",
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                "connectionName": "shared_commondataserviceforapps",
+                                "operationId": "ListRecords"
+                              },
+                              "parameters": {
+                                "$filter": "al_idempotencykey eq \u0027@{concat(\u0027AUTO_ASSIGN_NO_RULE|\u0027, outputs(\u0027Get_Request\u0027)?[\u0027body/al_requestid\u0027])}\u0027",
+                                "$select": "al_communicationlogid",
+                                "$top": 1,
+                                "entityName": "al_communicationlogs"
+                              },
+                              "retryPolicy": {
+                                "count": 3,
+                                "interval": "PT10S",
+                                "type": "exponential"
+                              }
+                            },
+                            "runAfter": {},
+                            "type": "OpenApiConnection"
+                          }
+                        }
+                      },
+                      "expression": {
+                        "or": [
+                          {
+                            "not": {
+                              "equals": [
+                                "@outputs(\u0027Compose_Candidate\u0027)?[\u0027assigneeUserId\u0027]",
+                                null
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "equals": [
+                                "@outputs(\u0027Compose_Candidate\u0027)?[\u0027assigneeTeamId\u0027]",
+                                null
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "runAfter": {
+                        "Compose_Candidate": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "If"
+                    },
+                    "Compose_Candidate": {
+                      "inputs": {
+                        "assigneeTeamId": "@coalesce(outputs(\u0027Compose_Selected_Rule\u0027)?[\u0027_al_targetteamid_value\u0027], if(empty(outputs(\u0027Compose_Selected_Rule\u0027)), outputs(\u0027Get_RequestType\u0027)?[\u0027body/_al_defaultofficerteamid_value\u0027], null))",
+                        "assigneeUserId": "@outputs(\u0027Compose_Selected_Rule\u0027)?[\u0027_al_targetuserid_value\u0027]",
+                        "reason": "@if(not(empty(outputs(\u0027Compose_Selected_Rule\u0027))), concat(\u0027Auto-assigned by rule: \u0027, outputs(\u0027Compose_Selected_Rule\u0027)?[\u0027al_name\u0027]), if(not(empty(outputs(\u0027Get_RequestType\u0027)?[\u0027body/_al_defaultofficerteamid_value\u0027])), \u0027Auto-assigned to Request Type default officer team\u0027, \u0027\u0027))"
+                      },
+                      "runAfter": {
+                        "Compose_Selected_Rule": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Compose"
+                    },
+                    "Compose_Selected_Rule": {
+                      "inputs": "@if(greater(length(body(\u0027Filter_Specific_Rules\u0027)), 0), first(body(\u0027Filter_Specific_Rules\u0027)), if(greater(length(body(\u0027Filter_Generic_Rules\u0027)), 0), first(body(\u0027Filter_Generic_Rules\u0027)), null))",
+                      "runAfter": {
+                        "Filter_Generic_Rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Compose"
+                    },
+                    "Filter_Generic_Rules": {
+                      "inputs": {
+                        "from": "@body(\u0027Filter_Valid_XOR_Rules\u0027)",
+                        "where": "@empty(trim(coalesce(item()?[\u0027al_routingkey\u0027], \u0027\u0027)))"
+                      },
+                      "runAfter": {
+                        "Filter_Specific_Rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query"
+                    },
+                    "Filter_Specific_Rules": {
+                      "inputs": {
+                        "from": "@body(\u0027Filter_Valid_XOR_Rules\u0027)",
+                        "where": "@and(not(empty(trim(coalesce(outputs(\u0027Get_Request\u0027)?[\u0027body/al_routingkey\u0027], \u0027\u0027)))), equals(toLower(trim(coalesce(item()?[\u0027al_routingkey\u0027], \u0027\u0027))), toLower(trim(coalesce(outputs(\u0027Get_Request\u0027)?[\u0027body/al_routingkey\u0027], \u0027\u0027)))))"
+                      },
+                      "runAfter": {
+                        "Filter_Valid_XOR_Rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query"
+                    },
+                    "Filter_Valid_XOR_Rules": {
+                      "inputs": {
+                        "from": "@outputs(\u0027List_AssignmentRules\u0027)?[\u0027body/value\u0027]",
+                        "where": "@or(and(not(empty(item()?[\u0027_al_targetuserid_value\u0027])), empty(item()?[\u0027_al_targetteamid_value\u0027])), and(empty(item()?[\u0027_al_targetuserid_value\u0027]), not(empty(item()?[\u0027_al_targetteamid_value\u0027]))))"
+                      },
+                      "runAfter": {
+                        "List_AssignmentRules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query"
+                    },
+                    "List_AssignmentRules": {
+                      "inputs": {
+                        "authentication": "@parameters(\u0027$authentication\u0027)",
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "ListRecords"
+                        },
+                        "parameters": {
+                          "$filter": "_al_requesttypeid_value eq @{outputs(\u0027Get_Request\u0027)?[\u0027body/_al_requesttypeid_value\u0027]} and al_assignmentrole eq 120910000 and al_isactive eq true and statecode eq 0 and (al_validfrom eq null or al_validfrom le @{utcNow()}) and (al_validto eq null or al_validto ge @{utcNow()})",
+                          "$orderby": "al_sortorder asc, createdon asc",
+                          "$select": "al_assignmentruleid,al_name,al_routingkey,_al_targetuserid_value,_al_targetteamid_value,al_sortorder",
+                          "$top": 50,
+                          "entityName": "al_assignmentrules"
+                        },
+                        "retryPolicy": {
+                          "count": 3,
+                          "interval": "PT10S",
+                          "type": "exponential"
+                        }
+                      },
+                      "runAfter": {},
+                      "type": "OpenApiConnection"
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Compose_Inactive_RequestType": {
+                        "inputs": "Request type is inactive; auto-assignment skipped.",
+                        "runAfter": {},
+                        "type": "Compose"
+                      }
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@outputs(\u0027Get_RequestType\u0027)?[\u0027body/al_isactive\u0027]",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  "runAfter": {
+                    "Get_RequestType": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "If"
+                },
+                "Get_RequestType": {
+                  "inputs": {
+                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItem"
+                    },
+                    "parameters": {
+                      "$select": "al_requesttypeid,al_code,al_name,al_isactive,_al_defaultofficerteamid_value,al_validfrom,al_validto",
+                      "entityName": "al_requesttypes",
+                      "recordId": "@outputs(\u0027Get_Request\u0027)?[\u0027body/_al_requesttypeid_value\u0027]"
+                    },
+                    "retryPolicy": {
+                      "count": 3,
+                      "interval": "PT10S",
+                      "type": "exponential"
+                    }
+                  },
+                  "runAfter": {},
+                  "type": "OpenApiConnection"
+                }
+              },
+              "else": {
+                "actions": {
+                  "Compose_Skip_Not_Submitted": {
+                    "inputs": "Request is no longer in Submitted state or missing required metadata; no-op.",
+                    "runAfter": {},
+                    "type": "Compose"
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_Request\u0027)?[\u0027body/al_requeststatus\u0027]",
+                      120910001
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_Request\u0027)?[\u0027body/statecode\u0027]",
+                      0
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs(\u0027Get_Request\u0027)?[\u0027body/_al_requesttypeid_value\u0027]",
+                        null
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs(\u0027Get_Request\u0027)?[\u0027body/_al_applicantcontactid_value\u0027]",
+                        null
+                      ]
+                    }
+                  }
+                ]
+              },
+              "runAfter": {
+                "Get_Request": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If"
+            },
+            "Get_Request": {
+              "inputs": {
+                "authentication": "@parameters(\u0027$authentication\u0027)",
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem"
+                },
+                "parameters": {
+                  "$select": "al_requestid,al_requestnumber,al_name,al_requeststatus,al_routingkey,_al_requesttypeid_value,_al_applicantcontactid_value,al_submittedon,statecode",
+                  "entityName": "al_requests",
+                  "recordId": "@triggerOutputs()?[\u0027body/al_requestid\u0027]"
+                },
+                "retryPolicy": {
+                  "count": 3,
+                  "interval": "PT10S",
+                  "type": "exponential"
+                }
+              },
+              "runAfter": {},
+              "type": "OpenApiConnection"
+            }
+          },
+          "runAfter": {},
+          "type": "Scope"
+        }
+      },
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "When_Request_Submitted": {
+          "inputs": {
+            "authentication": "@parameters(\u0027$authentication\u0027)",
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "al_request",
+              "subscriptionRequest/filterexpression": "al_requeststatus eq 120910001",
+              "subscriptionRequest/filteringattributes": "al_requeststatus",
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/scope": 4
+            }
+          },
+          "type": "OpenApiConnectionWebhook"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

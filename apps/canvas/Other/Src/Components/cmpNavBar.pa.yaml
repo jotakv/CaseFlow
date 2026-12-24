@@ -1,0 +1,164 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpNavBar:
+    DefinitionType: CanvasComponent
+    Description: Reusable top navigation bar with Assignments, User and Log Out actions.
+    AccessAppScope: true
+    CustomProperties:
+      ActiveTab:
+        PropertyKind: Input
+        DisplayName: ActiveTab
+        Description: Highlighted tab. Use "Assignments" or "User".
+        DataType: Text
+        Default: ="Assignments"
+      OnAssignmentsSelect:
+        PropertyKind: Event
+        DisplayName: OnAssignmentsSelect
+        Description: Runs when the Assignments tab is selected.
+        ReturnType: None
+        Default: =false
+      OnLogoutSelect:
+        PropertyKind: Event
+        DisplayName: OnLogoutSelect
+        Description: Runs when Log Out is selected.
+        ReturnType: None
+        Default: =false
+      OnUserSelect:
+        PropertyKind: Event
+        DisplayName: OnUserSelect
+        Description: Runs when the User tab is selected.
+        ReturnType: None
+        Default: =false
+      Title:
+        PropertyKind: Input
+        DisplayName: Title
+        Description: App title shown on the left of the bar.
+        DataType: Text
+        Default: =nfTxt.appTitle
+    Properties:
+      Fill: =RGBA(0, 18, 107, 1)
+      Height: =64
+      Width: =1366
+    Children:
+      - recNavBarBackground:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(0, 18, 107, 1)
+            Height: =cmpNavBar.Height
+            Width: =cmpNavBar.Width
+      - recNavBarAccent:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(141, 198, 63, 1)
+            Height: =4
+            Width: =8
+            X: =24
+            Y: =(cmpNavBar.Height - 28) / 2
+      - lblNavBarTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Role: =TextRole.Heading1
+            Size: =17
+            Text: =cmpNavBar.Title
+            Width: =Max(200, btnNavBarAssignments.X - 64)
+            X: =40
+            Y: =(cmpNavBar.Height - Self.Height) / 2
+      - btnNavBarLogout:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(255, 255, 255, 0.6)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Open Sans'
+            HoverBorderColor: =RGBA(255, 255, 255, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.12)
+            OnSelect: =cmpNavBar.OnLogoutSelect()
+            PressedBorderColor: =RGBA(255, 255, 255, 1)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 0.2)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: =nfTxt.logout
+            Tooltip: =nfTxt.logoutTooltip
+            Width: =104
+            X: =cmpNavBar.Width - Self.Width - 24
+            Y: =(cmpNavBar.Height - Self.Height) / 2
+      - btnNavBarUser:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =If(cmpNavBar.ActiveTab = "User", RGBA(255, 255, 255, 1), RGBA(255, 255, 255, 0.8))
+            Fill: =If(cmpNavBar.ActiveTab = "User", RGBA(255, 255, 255, 0.14), RGBA(0, 0, 0, 0))
+            Font: =Font.'Open Sans'
+            FontWeight: =If(cmpNavBar.ActiveTab = "User", FontWeight.Bold, FontWeight.Semibold)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.12)
+            OnSelect: =cmpNavBar.OnUserSelect()
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 0.2)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: =nfTxt.navUser
+            Tooltip: =nfTxt.navUserTooltip
+            Width: =96
+            X: =btnNavBarLogout.X - Self.Width - 16
+            Y: =(cmpNavBar.Height - Self.Height) / 2
+      - btnNavBarAssignments:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =If(cmpNavBar.ActiveTab = "Assignments", RGBA(255, 255, 255, 1), RGBA(255, 255, 255, 0.8))
+            Fill: =If(cmpNavBar.ActiveTab = "Assignments", RGBA(255, 255, 255, 0.14), RGBA(0, 0, 0, 0))
+            Font: =Font.'Open Sans'
+            FontWeight: =If(cmpNavBar.ActiveTab = "Assignments", FontWeight.Bold, FontWeight.Semibold)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.12)
+            OnSelect: =cmpNavBar.OnAssignmentsSelect()
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 0.2)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: =nfTxt.navAssignments
+            Tooltip: =nfTxt.navAssignTooltip
+            Width: =136
+            X: =btnNavBarUser.X - Self.Width - 8
+            Y: =(cmpNavBar.Height - Self.Height) / 2
+      - recNavBarAssignmentsActive:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(141, 198, 63, 1)
+            Height: =4
+            Visible: =cmpNavBar.ActiveTab = "Assignments"
+            Width: =btnNavBarAssignments.Width - 24
+            X: =btnNavBarAssignments.X + 12
+            Y: =cmpNavBar.Height - Self.Height
+      - recNavBarUserActive:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(141, 198, 63, 1)
+            Height: =4
+            Visible: =cmpNavBar.ActiveTab = "User"
+            Width: =btnNavBarUser.Width - 24
+            X: =btnNavBarUser.X + 12
+            Y: =cmpNavBar.Height - Self.Height

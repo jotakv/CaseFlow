@@ -1,0 +1,209 @@
+[
+  {
+    "CdsFCBContext": "{\"FileType\":true,\"ImageExternalStorage\":true}",
+    "EntitySetName": "al_workitems",
+    "IsHidden": false,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "LogicalName": "al_workitem",
+    "MaxGetRowsCount": 500,
+    "Name": "Work Items",
+    "NativeCDSDataSourceInfoNameMapping": {
+      "_ownerid_value": "Owner",
+      "al_assignedon": "Assigned On",
+      "al_completedon": "Completed On",
+      "al_description": "Description",
+      "al_dueon": "Due On",
+      "al_name": "Name",
+      "al_offlineeligible": "Offline Eligible",
+      "al_priority": "Priority",
+      "al_requestid": "Request",
+      "al_requiresreview": "Requires Review",
+      "al_sequence": "Sequence",
+      "al_startedon": "Started On",
+      "al_submittedon": "Submitted On",
+      "al_workitem_assignment": "Assignments",
+      "al_workitem_AsyncOperations": "System Jobs",
+      "al_workitem_BulkDeleteFailures": "Bulk Delete Failures",
+      "al_workitem_MailboxTrackingFolders": "Mailbox Auto Tracking Folders",
+      "al_workitem_PrincipalObjectAttributeAccesses": "Field Sharing",
+      "al_workitem_ProcessSession": "Process Sessions",
+      "al_workitem_SyncErrors": "Sync Errors",
+      "al_workitem_workreport": "Work Reports",
+      "al_workitemid": "Work Item",
+      "al_workitemstatus": "Work Item Status",
+      "createdby": "Created By",
+      "createdon": "Created On",
+      "createdonbehalfby": "Created By (Delegate)",
+      "importsequencenumber": "Import Sequence Number",
+      "modifiedby": "Modified By",
+      "modifiedon": "Modified On",
+      "modifiedonbehalfby": "Modified By (Delegate)",
+      "overriddencreatedon": "Record Created On",
+      "owningbusinessunit": "Owning Business Unit",
+      "owningteam": "Owning Team",
+      "owninguser": "Owning User",
+      "statecode": "Status",
+      "statuscode": "Status Reason",
+      "timezoneruleversionnumber": "Time Zone Rule Version Number",
+      "utcconversiontimezonecode": "UTC Conversion Time Zone Code",
+      "versionnumber": "Version Number"
+    },
+    "PreferredName": "Work Items",
+    "Type": "NativeCDSDataSourceInfo"
+  },
+  {
+    "DisplayName": "Work Items (Vistas)",
+    "Name": "_al_workitem_views",
+    "RelatedEntityName": "Work Items",
+    "TrimmedViewName": true,
+    "Type": "ViewInfo",
+    "ViewInfoNameMapping": {
+      "021212a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Returned Work Items",
+      "0d1eaf97-b198-48db-b565-fc4b0f5c038c": "Work Item Associated View",
+      "397ecc3b-4c51-4fe2-b2fe-b1710365e4e4": "Active Work Items",
+      "9141c75f-f12a-4136-9cf2-abfcfdac8bbc": "Work Item Lookup View",
+      "c91112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Work Items",
+      "d98914f8-9226-4db2-9dd6-332c1ce35f77": "Work Item Advanced Find View",
+      "ec594daa-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Subgrid Request Work Items",
+      "fb3d9aae-ef21-4366-ba78-6bb20c07fa3f": "Inactive Work Items",
+      "fc1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - My Active Work Items",
+      "ff1112a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - Work Items Awaiting Review"
+    }
+  },
+  {
+    "DisplayName": "Priority",
+    "Name": "al_priority",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Low",
+      "120910001": "Normal",
+      "120910002": "High",
+      "120910003": "Urgent"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_priority",
+        "OptionSetReferenceEntityName": "Work Items"
+      },
+      "OptionSetReferenceItem1": {
+        "OptionSetReferenceColumnName": "al_priority",
+        "OptionSetReferenceEntityName": "Requests"
+      },
+      "OptionSetReferenceItem2": {
+        "OptionSetReferenceColumnName": "al_defaultpriority",
+        "OptionSetReferenceEntityName": "Request Types"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_priority",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Offline Eligible (Work Items)",
+    "Name": "al_workitem_al_offlineeligible",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_offlineeligible",
+        "OptionSetReferenceEntityName": "Work Items"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_offlineeligible",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Requires Review (Work Items)",
+    "Name": "al_workitem_al_requiresreview",
+    "OptionSetInfoNameMapping": {
+      "0": "No",
+      "1": "Yes"
+    },
+    "OptionSetIsBooleanValued": true,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_requiresreview",
+        "OptionSetReferenceEntityName": "Work Items"
+      }
+    },
+    "OptionSetTypeKey": "BooleanType",
+    "RelatedColumnInvariantName": "al_requiresreview",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status (Work Items)",
+    "Name": "al_workitem_statecode",
+    "OptionSetInfoNameMapping": {
+      "0": "Active",
+      "1": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statecode",
+        "OptionSetReferenceEntityName": "Work Items"
+      }
+    },
+    "OptionSetTypeKey": "StateType",
+    "RelatedColumnInvariantName": "statecode",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Status Reason (Work Items)",
+    "Name": "al_workitem_statuscode",
+    "OptionSetInfoNameMapping": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": false,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "statuscode",
+        "OptionSetReferenceEntityName": "Work Items"
+      }
+    },
+    "OptionSetTypeKey": "StatusType",
+    "RelatedColumnInvariantName": "statuscode",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  },
+  {
+    "DisplayName": "Work Item Status",
+    "Name": "al_workitemstatus",
+    "OptionSetInfoNameMapping": {
+      "120910000": "Pending",
+      "120910001": "Assigned",
+      "120910002": "In Progress",
+      "120910003": "Submitted",
+      "120910004": "Returned",
+      "120910005": "Accepted",
+      "120910006": "Cancelled"
+    },
+    "OptionSetIsBooleanValued": false,
+    "OptionSetIsGlobal": true,
+    "OptionSetReference": {
+      "OptionSetReferenceItem0": {
+        "OptionSetReferenceColumnName": "al_workitemstatus",
+        "OptionSetReferenceEntityName": "Work Items"
+      }
+    },
+    "OptionSetTypeKey": "PicklistType",
+    "RelatedColumnInvariantName": "al_workitemstatus",
+    "RelatedEntityName": "Work Items",
+    "Type": "OptionSetInfo"
+  }
+]

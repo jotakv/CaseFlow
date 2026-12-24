@@ -102,18 +102,35 @@ def traceability():
         rules = sorted(set(re.findall(r"\b(?:RN|RF)-\d+\b", text)))
         rule_links = ", ".join(f"[{rule}](../{SPEC})" for rule in rules) or "Pendiente de mapeo RF/RN"
         state = "To Do en backlog; sin prueba de producto ejecutada aquí"
-        if sid in {"US-03.2", "US-03.3"}:
+        if sid == "US-01.1":
+            artifact = "[caseflow-mda-sitemap.xml](../contracts/dataverse/caseflow-mda-sitemap.xml)"
+            evidence = "[Plan MDA US-01.1](../docs/sdd/epic-01/evidences/US-01.1-mda-plan.md)"
+            state = "Diseñado/planificado en local (Sitemap XML válido); creación en Maker Portal y pruebas Rung 4 pendientes en DEV"
+        elif sid == "US-02.4":
+            artifact = "apps/canvas/ (unpack `al_caseflow_e9295`)"
+            evidence = "[Auditoría G-13](../docs/sdd/epic-02/evidences/G-13-canvas-audit.md)"
+            state = "Fuente desempaquetada y auditada (8 Patch, 4 CRITICAL / 3 HIGH LAW-03); pendiente backend US-04.1/04.2/04.4"
+        elif sid in {"US-03.2", "US-03.3"}:
             artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml)"
             evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md)"
             state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); pendiente plugin servidor US-04.1/US-04.2"
+        elif sid in {"US-04.1", "US-04.2", "US-04.6"}:
+            artifact = "repo hermano `caseflow-plugins` (net10.0 offline)"
+            evidence = "127/127 xUnit PASS (offline); pendiente multi-target `net462` y despliegue DEV"
+            state = "Núcleo de dominio y tests offline verificados en `caseflow-plugins`; sin desplegar en DEV"
         elif epic_num == "05" and path.exists():
             contract = "[caseflow-epic05.yaml](../contracts/power-automate/caseflow-epic05.yaml)"
+            drift = "[Reconciliación G-03](../docs/sdd/epic-05/evidences/G-03-drift-reconciliation.md)"
             artifact = contract if artifact == "Pendiente" else f"{artifact} · {contract}"
             if sid == "US-05.2":
-                evidence = "[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), CA-01–03 sin Run IDs concretos"
-                state = "To Do vs activado/probado reportado; contrato declarativo observado; KB-C03"
+                evidence = f"[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md) · {drift}"
+                state = "To Do vs activado/probado reportado; drift DEV 1.0.0.12 exportado y saneado; KB-C03"
+            elif sid == "US-05.5":
+                evidence = drift
+                state = "ALERTA LAW-05: sanitize-export rechazó el flujo DEV 1.0.0.12 (email literal); remediación pendiente en DEV"
             else:
-                state = "Spec, JSON y contrato declarativo observados; despliegue/pruebas no verificados aquí"
+                evidence = drift
+                state = "Spec, JSON congelado, contrato y snapshot saneado DEV 1.0.0.12 observados; conciliación pendiente antes de apply"
         elif path.exists():
             state = "Spec borrador SDD observada; artefacto/despliegue/pruebas pendientes"
         deps = ", ".join(story["dependencies"]) or "Sin dependencia interna en backlog"
