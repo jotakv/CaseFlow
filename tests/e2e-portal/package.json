@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "auth:bootstrap": "node auth-bootstrap.mjs",
+    "test:portal": "playwright test",
+    "test:unit": "node --test tests/portal-isolation.test.mjs",
+    "sanitize": "node sanitize-report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

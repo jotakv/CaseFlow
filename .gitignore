@@ -8,3 +8,7 @@ tests/e2e-mda/node_modules/
 tests/e2e-mda/test-results/
 tests/e2e-mda/playwright-report/
 tests/e2e-mda/.auth/
+tests/e2e-portal/node_modules/
+tests/e2e-portal/test-results/
+tests/e2e-portal/playwright-report/
+tests/e2e-portal/.auth/
