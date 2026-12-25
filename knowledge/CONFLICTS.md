@@ -90,6 +90,8 @@ Fuentes: [discovery](../docs/sdd/epic-05/specs/00-discovery-baseline.md), secci�
 
 Resolución técnica (`CF-D1-002`): **prevalece el contrato real desplegado en DEV**, porque `ALRequestSubmittedAutoAssign` (`US-05.1`) y la evidencia de `US-04.3` ya dependen de esas firmas. Pendiente: definir `ExecutePrivilegeName` (`G-15`) y validar regresión en Fase B una vez localizada `CaseFlow.Plugins.snk`.
 
+Aplicación local (2026-12-25): [UX EPIC 01](../docs/sdd/epic-01/evidences/EPIC-01-ux-readiness.md) y [US-01.3](../docs/sdd/epic-01/specs/US-01.3-spec.md) consumen ocho entradas y cuatro salidas reales; `Technician` requiere trabajo existente. La creación atómica de trabajo + asignación descrita como propuesta en la spec no queda implementada por este adaptador; permanece pendiente `US-01.3-D01` en [decisiones abiertas](OPEN_QUESTIONS.md).
+
 ## Duplicación resuelta en navegación
 
 El cuerpo del README inicial coincidía con la especificación v2; ProductBacklog coincidía con el backlog de docs normalizando finales de línea. Ahora son entradas de navegación a esas fuentes. La copia de spec en [informes EPIC 01](../docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md) es idéntica por SHA-256 y se conserva como copia histórica, fuera de la autoridad canónica. La [baseline](audit/source-baseline.json) permite comprobar la conservación.

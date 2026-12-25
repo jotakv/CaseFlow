@@ -1,0 +1,125 @@
+version: 1
+languageCode: 1033
+solution:
+  name: CaseFlow
+  id: 0bc6ef74-5af6-f111-a2ce-6045bd8c2903
+  publisher: Allsetic
+  prefix: al
+modelDrivenApps:
+  - uniqueName: al_caseflowbackoffice
+    displayName: CaseFlow Back Office
+    description: Internal operational Back Office Model-Driven App for CaseFlow.
+    clientType: 4
+    sitemapUniqueName: al_caseflowbackoffice
+    sitemapDisplayName: CaseFlow Back Office
+    sitemapXmlPath: caseflow-mda-sitemap.xml
+    entities:
+      - logicalName: al_request
+        standard: false
+        forms:
+          - CaseFlow Request Main
+        views:
+          - CaseFlow - All Requests
+          - CaseFlow - Requests Pending Assignment
+          - CaseFlow - My Requests
+          - CaseFlow - My Team Requests
+          - CaseFlow - Requests In Review
+          - CaseFlow - Requests Awaiting Information
+          - CaseFlow - Requests Pending Final Decision
+          - CaseFlow - Closed Requests
+          - CaseFlow - Open Requests
+      - logicalName: al_assignment
+        standard: false
+        forms:
+          - CaseFlow Assignment Main
+        views:
+          - CaseFlow - All Assignments
+          - CaseFlow - Subgrid Request Assignments
+          - CaseFlow - Subgrid Work Item Assignments
+      - logicalName: al_informationrequest
+        standard: false
+        forms:
+          - CaseFlow Information Request Main
+        views:
+          - CaseFlow - All Information Requests
+          - CaseFlow - Subgrid Request Info Requests
+      - logicalName: al_informationresponse
+        standard: false
+        forms:
+          - CaseFlow Information Response Main
+        views:
+          - CaseFlow - All Information Responses
+          - CaseFlow - Subgrid Info Responses
+      - logicalName: al_resolution
+        standard: false
+        forms:
+          - CaseFlow Resolution Main
+        views:
+          - CaseFlow - All Resolutions
+          - CaseFlow - Current Resolutions
+          - CaseFlow - Subgrid Request Resolutions
+      - logicalName: al_communicationlog
+        standard: false
+        forms:
+          - CaseFlow Communication Log Main
+        views:
+          - CaseFlow - All Communication Logs
+          - CaseFlow - Subgrid Request Communications
+      - logicalName: al_statushistory
+        standard: false
+        forms:
+          - CaseFlow Status History Main
+        views:
+          - CaseFlow - All Status Histories
+          - CaseFlow - Subgrid Request Status History
+      - logicalName: al_workitem
+        standard: false
+        forms:
+          - CaseFlow Work Item Main
+        views:
+          - CaseFlow - All Work Items
+          - CaseFlow - My Active Work Items
+          - CaseFlow - Work Items Awaiting Review
+          - CaseFlow - Returned Work Items
+          - CaseFlow - Subgrid Request Work Items
+      - logicalName: al_workreport
+        standard: false
+        forms:
+          - CaseFlow Work Report Main
+        views:
+          - CaseFlow - All Work Reports
+          - CaseFlow - Subgrid Work Item Reports
+      - logicalName: al_review
+        standard: false
+        forms:
+          - CaseFlow Review Main
+        views:
+          - CaseFlow - All Reviews
+          - CaseFlow - Subgrid Report Reviews
+      - logicalName: al_requesttype
+        standard: false
+        forms:
+          - CaseFlow Request Type Main
+        views:
+          - CaseFlow - All Request Types
+          - CaseFlow - Active Request Types
+      - logicalName: al_assignmentrule
+        standard: false
+        forms:
+          - CaseFlow Assignment Rule Main
+        views:
+          - CaseFlow - All Assignment Rules
+          - CaseFlow - Active Assignment Rules
+      - logicalName: contact
+        standard: true
+        forms: []
+        views: []
+      - logicalName: account
+        standard: true
+        forms: []
+        views: []
+    securityRoles:
+      - CaseFlow - Officer
+      - CaseFlow - Reviewer
+      - CaseFlow - Approver
+      - CaseFlow - Administrator

@@ -103,9 +103,14 @@ def traceability():
         rule_links = ", ".join(f"[{rule}](../{SPEC})" for rule in rules) or "Pendiente de mapeo RF/RN"
         state = "To Do en backlog; sin prueba de producto ejecutada aquí"
         if sid == "US-01.1":
-            artifact = "[caseflow-mda-sitemap.xml](../contracts/dataverse/caseflow-mda-sitemap.xml)"
-            evidence = "[Plan MDA US-01.1](../docs/sdd/epic-01/evidences/US-01.1-mda-plan.md)"
-            state = "Diseñado/planificado en local (Sitemap XML válido); creación en Maker Portal y pruebas Rung 4 pendientes en DEV"
+            artifact = "[caseflow-mda.yaml](../contracts/dataverse/caseflow-mda.yaml) · [Sitemap](../contracts/dataverse/caseflow-mda-sitemap.xml)"
+            evidence = "[Evidencia US-01.1](../docs/sdd/epic-01/evidences/US-01.1-evidence.md) · [Plan MDA](../docs/sdd/epic-01/evidences/US-01.1-mda-plan.md)"
+            state = "Desplegada y verificada en DEV (Rungs 0–4 CLI/API PASS: 56/56, 0 duplicados, re-plan 0/0/0, al_InternalAppBaseUrl actualizado fuera de solución); pruebas interactivas multi-rol en navegador pendientes"
+        elif sid in {"US-01.2", "US-01.3", "US-01.6"}:
+            resource = "al_caseflow_admin_forms.js" if sid == "US-01.6" else "al_caseflow_request_form.js"
+            artifact = f"[{resource}](../apps/mda-webresources/{resource})"
+            evidence = "[Readiness UX y pruebas Node](../docs/sdd/epic-01/evidences/EPIC-01-ux-readiness.md)"
+            state = "UX/adaptadores locales con pruebas simuladas PASS; sin despliegue ni Rung 4; no cierra criterios de producto"
         elif sid == "US-02.4":
             artifact = "apps/canvas/ (unpack `al_caseflow_e9295`)"
             evidence = "[Auditoría G-13](../docs/sdd/epic-02/evidences/G-13-canvas-audit.md)"
