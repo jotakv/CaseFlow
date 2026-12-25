@@ -2,3 +2,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Playwright E2E local outputs and ephemeral auth state
+tests/e2e-mda/node_modules/
+tests/e2e-mda/test-results/
+tests/e2e-mda/playwright-report/
+tests/e2e-mda/.auth/

@@ -1,0 +1,14 @@
+{
+  "name": "caseflow-e2e-mda",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "auth:bootstrap": "node auth-bootstrap.mjs",
+    "test:mda": "playwright test",
+    "test:unit": "node --test tests/sanitize-report.test.mjs",
+    "sanitize": "node sanitize-report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

@@ -218,7 +218,7 @@ def validate(write_report=False):
     new_links, legacy_links = [], []
     doc_count = 0
     for path in sorted(ROOT.rglob("*.md")):
-        if ".git" in path.parts or path.relative_to(ROOT).as_posix().startswith("knowledge/audit/"):
+        if ".git" in path.parts or "node_modules" in path.parts or path.relative_to(ROOT).as_posix().startswith("knowledge/audit/"):
             continue
         name = path.relative_to(ROOT).as_posix()
         unchanged = name in baseline["files"] and sha(path) == baseline["files"][name]

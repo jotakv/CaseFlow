@@ -103,9 +103,9 @@ def traceability():
         rule_links = ", ".join(f"[{rule}](../{SPEC})" for rule in rules) or "Pendiente de mapeo RF/RN"
         state = "To Do en backlog; sin prueba de producto ejecutada aquí"
         if sid == "US-01.1":
-            artifact = "[caseflow-mda.yaml](../contracts/dataverse/caseflow-mda.yaml) · [Sitemap](../contracts/dataverse/caseflow-mda-sitemap.xml)"
-            evidence = "[Evidencia US-01.1](../docs/sdd/epic-01/evidences/US-01.1-evidence.md) · [Plan MDA](../docs/sdd/epic-01/evidences/US-01.1-mda-plan.md)"
-            state = "Desplegada y verificada en DEV (Rungs 0–4 CLI/API PASS: 56/56, 0 duplicados, re-plan 0/0/0, al_InternalAppBaseUrl actualizado fuera de solución); pruebas interactivas multi-rol en navegador pendientes"
+            artifact = "[caseflow-mda.yaml](../contracts/dataverse/caseflow-mda.yaml) · [Sitemap](../contracts/dataverse/caseflow-mda-sitemap.xml) · `tests/e2e-mda/`"
+            evidence = "[Evidencia US-01.1](../docs/sdd/epic-01/evidences/US-01.1-evidence.md) · [SDD E2E](../docs/sdd/epic-01/specs/CF-US011-E2E-001-mda-multirole-playwright.md)"
+            state = "COMPLETADA y VERIFICADA en DEV (6/6 criterios PASS: Rungs 0–4 CLI/API 56/56 + E2E Playwright 6/6 cuentas sintéticas no-admin; CA-01 4/4, CA-02 10/10 subgrids, CA-03 0 duplicados, T-SEC-01 2/2+control, T-SEC-02 403 delta=0, T-NEG-01 ValidateApp 0 errores)"
         elif sid in {"US-01.2", "US-01.3", "US-01.6"}:
             resource = "al_caseflow_admin_forms.js" if sid == "US-01.6" else "al_caseflow_request_form.js"
             artifact = f"[{resource}](../apps/mda-webresources/{resource})"
