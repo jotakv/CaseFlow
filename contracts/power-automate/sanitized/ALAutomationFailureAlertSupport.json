@@ -1,0 +1,283 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {},
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {},
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {
+        "Scope_Catch": {
+          "actions": {
+            "Compose_Sanitized_Alert_Error": {
+              "inputs": {
+                "communicationLogId": "@triggerOutputs()?[\u0027body/al_communicationlogid\u0027]",
+                "detail": "@take(coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027error\u0027]?[\u0027message\u0027], first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027body\u0027]?[\u0027error\u0027]?[\u0027message\u0027], \u0027Support failure alert failed without recursion\u0027), 500)",
+                "errorCode": "@coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027code\u0027], \u0027NoCode\u0027)",
+                "failedAction": "@coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027name\u0027], \u0027Scope_Try\u0027)",
+                "runId": "@workflow()?[\u0027run\u0027]?[\u0027name\u0027]",
+                "statusCode": "@coalesce(first(body(\u0027Filter_Failed_Actions\u0027))?[\u0027outputs\u0027]?[\u0027statusCode\u0027], 0)"
+              },
+              "metadata": {},
+              "runAfter": {
+                "Filter_Failed_Actions": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose"
+            },
+            "Filter_Failed_Actions": {
+              "inputs": {
+                "from": "@union(createArray(actions(\u0027Get_CommunicationLog\u0027), actions(\u0027Compose_Alert_Context\u0027), actions(\u0027Send_Support_Failure_Alert_Email\u0027)), result(\u0027Scope_Try\u0027))",
+                "where": "@or(equals(item()?[\u0027status\u0027], \u0027Failed\u0027), equals(item()?[\u0027status\u0027], \u0027TimedOut\u0027))"
+              },
+              "metadata": {},
+              "runAfter": {},
+              "type": "Query"
+            }
+          },
+          "metadata": {},
+          "runAfter": {
+            "Scope_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Finally": {
+          "actions": {
+            "Check_If_Failed": {
+              "actions": {
+                "Terminate_Failed": {
+                  "inputs": {
+                    "runError": {
+                      "code": "CaseFlowSupportAlertFailed",
+                      "message": "Support failure alert flow failed. Inspect Power Automate Run History."
+                    },
+                    "runStatus": "Failed"
+                  },
+                  "metadata": {},
+                  "runAfter": {},
+                  "type": "Terminate"
+                }
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@actions(\u0027Scope_Catch\u0027)?[\u0027status\u0027]",
+                    "Skipped"
+                  ]
+                }
+              },
+              "metadata": {},
+              "runAfter": {},
+              "type": "If"
+            }
+          },
+          "metadata": {},
+          "runAfter": {
+            "Scope_Catch": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Try": {
+          "actions": {
+            "Check_Eligible_Failure_And_AntiLoop": {
+              "actions": {
+                "Compose_Alert_Context": {
+                  "inputs": {
+                    "categoryLabel": "@if(equals(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_errorcategory\u0027], 120910000), \u0027Transient (120910000)\u0027, if(equals(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_errorcategory\u0027], 120910001), \u0027Functional (120910001)\u0027, if(equals(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_errorcategory\u0027], 120910002), \u0027Authorization (120910002)\u0027, if(equals(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_errorcategory\u0027], 120910003), \u0027Contract (120910003)\u0027, \u0027Unknown (120910004)\u0027))))",
+                    "environmentCode": "@if(empty(trim(coalesce(parameters(\u0027AL Environment Code (al_EnvironmentCode)\u0027), \u0027\u0027))), \u0027DEV\u0027, trim(coalesce(parameters(\u0027AL Environment Code (al_EnvironmentCode)\u0027), \u0027\u0027)))",
+                    "recordName": "@coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_name\u0027], outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_communicationlogid\u0027])",
+                    "sanitizedDetail": "@take(coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_errordetail\u0027], \u0027Sin detalle registrado\u0027), 500)"
+                  },
+                  "metadata": {},
+                  "runAfter": {},
+                  "type": "Compose"
+                },
+                "Send_Support_Failure_Alert_Email": {
+                  "inputs": {
+                    "authentication": "@parameters(\u0027$authentication\u0027)",
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2"
+                    },
+                    "parameters": {
+                      "emailMessage/Body": "@concat(\u0027\u003Cp\u003ESe ha registrado un fallo de automatizaci\u00F3n en \u003Cstrong\u003ECaseFlow (\u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027environmentCode\u0027], \u0027)\u003C/strong\u003E.\u003C/p\u003E\u003Cp\u003E\u003Cstrong\u003ERegistro:\u003C/strong\u003E \u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027recordName\u0027], \u0027\u003Cbr/\u003E\u003Cstrong\u003EClave de idempotencia:\u003C/strong\u003E \u0027, coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_idempotencykey\u0027], \u0027N/D\u0027), \u0027\u003Cbr/\u003E\u003Cstrong\u003ECorrelation ID (Run):\u003C/strong\u003E \u0027, coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_correlationid\u0027], \u0027N/D\u0027), \u0027\u003Cbr/\u003E\u003Cstrong\u003ECategor\u00EDa de error:\u003C/strong\u003E \u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027categoryLabel\u0027], \u0027\u003Cbr/\u003E\u003Cstrong\u003EIntentos:\u003C/strong\u003E \u0027, string(coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_attemptcount\u0027], 1)), \u0027\u003Cbr/\u003E\u003Cstrong\u003E\u00DAltimo intento (UTC):\u003C/strong\u003E \u0027, coalesce(outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_lastattempton\u0027], \u0027N/D\u0027), \u0027\u003Cbr/\u003E\u003Cstrong\u003EDetalle saneado:\u003C/strong\u003E \u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027sanitizedDetail\u0027], \u0027\u003C/p\u003E\u003Cp\u003E\u003Ca href=\u0022\u0027, parameters(\u0027AL Internal App Base Url (al_InternalAppBaseUrl)\u0027), \u0027?etn=al_communicationlog\u0026id=\u0027, outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_communicationlogid\u0027], \u0027\u0022\u003EAbrir registro de comunicaci\u00F3n en CaseFlow\u003C/a\u003E\u003C/p\u003E\u003Cp\u003E\u003Cem\u003EAviso operativo: siga docs/sdd/epic-05/RUNBOOK_RECOVERY.md antes de reintentar para no duplicar operaciones de negocio.\u003C/em\u003E\u003C/p\u003E\u0027)",
+                      "emailMessage/Subject": "@concat(\u0027[CaseFlow][\u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027environmentCode\u0027], \u0027] Fallo de automatizaci\u00F3n \u2014 \u0027, outputs(\u0027Compose_Alert_Context\u0027)?[\u0027recordName\u0027])",
+                      "emailMessage/To": "@trim(parameters(\u0027AL Support Notification Email (al_SupportNotificationEmail)\u0027))"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "metadata": {},
+                  "runAfter": {
+                    "Compose_Alert_Context": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection"
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_deliverystatus\u0027]",
+                      120910003
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/statecode\u0027]",
+                      0
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs(\u0027Get_CommunicationLog\u0027)?[\u0027body/al_templatecode\u0027]",
+                        "SUPPORT_FAILURE_ALERT_V1"
+                      ]
+                    }
+                  },
+                  {
+                    "equals": [
+                      "@toLower(trim(parameters(\u0027AL Notifications Enabled (al_NotificationsEnabled)\u0027)))",
+                      "true"
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(trim(coalesce(parameters(\u0027AL Support Notification Email (al_SupportNotificationEmail)\u0027), \u0027\u0027)))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "metadata": {},
+              "runAfter": {
+                "Get_CommunicationLog": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If"
+            },
+            "Get_CommunicationLog": {
+              "inputs": {
+                "authentication": "@parameters(\u0027$authentication\u0027)",
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem"
+                },
+                "parameters": {
+                  "$select": "al_communicationlogid,al_name,al_idempotencykey,al_eventtype,al_channel,al_templatecode,al_deliverystatus,al_attemptcount,al_lastattempton,al_errorcategory,al_errordetail,al_correlationid,_al_requestid_value,statecode",
+                  "entityName": "al_communicationlogs",
+                  "recordId": "@triggerOutputs()?[\u0027body/al_communicationlogid\u0027]"
+                },
+                "retryPolicy": {
+                  "count": 3,
+                  "interval": "PT10S",
+                  "type": "exponential"
+                }
+              },
+              "metadata": {},
+              "runAfter": {},
+              "type": "OpenApiConnection"
+            }
+          },
+          "metadata": {},
+          "runAfter": {},
+          "type": "Scope"
+        }
+      },
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "AL Environment Code (al_EnvironmentCode)": {
+          "defaultValue": "DEV",
+          "metadata": {
+            "description": "Environment identifier (DEV, TEST, UAT, PROD) for non-production tagging and correlation (\u00A717.1, \u00A717.4).",
+            "schemaName": "al_EnvironmentCode"
+          },
+          "type": "String"
+        },
+        "AL Internal App Base Url (al_InternalAppBaseUrl)": {
+          "defaultValue": "https://make.powerapps.com",
+          "metadata": {
+            "schemaName": "al_InternalAppBaseUrl"
+          },
+          "type": "String"
+        },
+        "AL Notifications Enabled (al_NotificationsEnabled)": {
+          "defaultValue": "false",
+          "metadata": {
+            "schemaName": "al_NotificationsEnabled"
+          },
+          "type": "String"
+        },
+        "AL Support Notification Email (al_SupportNotificationEmail)": {
+          "defaultValue": "",
+          "metadata": {
+            "description": "Technical support email or mailbox receiving unrecoverable flow errors from CATCH scopes (\u00A712.6, \u00A712.8).",
+            "schemaName": "al_SupportNotificationEmail"
+          },
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "When_CommunicationLog_Failed": {
+          "inputs": {
+            "authentication": "@parameters(\u0027$authentication\u0027)",
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "al_communicationlog",
+              "subscriptionRequest/filterexpression": "al_deliverystatus eq 120910003",
+              "subscriptionRequest/filteringattributes": "al_deliverystatus,al_attemptcount",
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/scope": 4
+            }
+          },
+          "metadata": {},
+          "type": "OpenApiConnectionWebhook"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

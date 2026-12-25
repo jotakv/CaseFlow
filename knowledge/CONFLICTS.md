@@ -82,6 +82,14 @@ Fuentes: [evidencia US-05.2](../docs/sdd/epic-05/evidences/US-05.2-evidence.md),
 
 Impacto: puede tratarse de una corrección posterior no conciliada, no necesariamente de un defecto actual. La [plantilla local](../templates/us-05-2-notify-tech-assignment.json) se puede inspeccionar, pero el perfil C# está ausente. Pendiente: comparar rutas JSON y revisión del motor en la siguiente revisión documental antes de declarar cerrada la deuda.
 
+<a id="kb-c11"></a>
+
+## KB-C11 — Contrato `al_AssignCaseWork` (`US-04.3`): DEV real frente a borrador Gate 0
+
+Fuentes: [discovery](../docs/sdd/epic-05/specs/00-discovery-baseline.md), sección 3 (`AssignmentKey` requerido; salidas `Success`, `WasDuplicate`, `ResultCode`); extracción DEV `CaseFlow 1.0.0.12` y código real `AssignCaseWork.cs` importado en `caseflow-plugins` (`AssignmentKey` opcional; salidas `AssignmentId`, `Outcome`, `Sequence`, `SupersededCount`; `ExecutePrivilegeName` aún sin definir).
+
+Resolución técnica (`CF-D1-002`): **prevalece el contrato real desplegado en DEV**, porque `ALRequestSubmittedAutoAssign` (`US-05.1`) y la evidencia de `US-04.3` ya dependen de esas firmas. Pendiente: definir `ExecutePrivilegeName` (`G-15`) y validar regresión en Fase B una vez localizada `CaseFlow.Plugins.snk`.
+
 ## Duplicación resuelta en navegación
 
 El cuerpo del README inicial coincidía con la especificación v2; ProductBacklog coincidía con el backlog de docs normalizando finales de línea. Ahora son entradas de navegación a esas fuentes. La copia de spec en [informes EPIC 01](../docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md) es idéntica por SHA-256 y se conserva como copia histórica, fuera de la autoridad canónica. La [baseline](audit/source-baseline.json) permite comprobar la conservación.

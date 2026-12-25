@@ -10,7 +10,7 @@
 
 ## 1. Complete Inventory of All 8 DEV `1.0.0.12` Workflows
 
-7 of 8 exported workflows passed `allsetic-power-automate-engine sanitize-export` (`exit 0`, **77 total normalizations**) and are stored verbatim under `contracts/power-automate/sanitized/`. The 8th workflow (`ALAutomationFailureAlertSupport` / `US-05.5`) was **refused (`exit 1`)** and is **not** copied into the repository.
+All **8 of 8** exported workflows passed `allsetic-power-automate-engine sanitize-export` (`exit 0`, **91 total normalizations**) after the authorized `CF-LAW05-001` DEV remediation of `ALAutomationFailureAlertSupport` (`US-05.5`, see §4), and all 8 sanitized snapshots are stored verbatim under `contracts/power-automate/sanitized/`.
 
 | # | DEV Workflow Name | Story / Scope | Contract ID (`caseflow-epic05.yaml`) | Baseline Template (Frozen) | `sanitize-export` Result | Normalizations | Sanitized Artifact | Historical DEV State |
 |---|---|---|---|---|---|---:|---|---|
@@ -18,7 +18,7 @@
 | 2 | `ALTechAssignmentNotify` | `US-05.2` (Core) | `2bf144e9-1696-479d-823a-ced4a70fd681` | [us-05-2-notify-tech-assignment.json](../../../../templates/us-05-2-notify-tech-assignment.json) | `exit 0` | 33 | [ALTechAssignmentNotify.json](../../../../contracts/power-automate/sanitized/ALTechAssignmentNotify.json) | Enabled |
 | 3 | `ALWorkReportSubmittedNotifyReviewer` | `US-05.3` (Core) | `44493c1e-9391-4dcf-a10e-8fd2e758e1d6` | [us-05-3-notify-report-ready.json](../../../../templates/us-05-3-notify-report-ready.json) | `exit 0` | 35 | [ALWorkReportSubmittedNotifyReviewer.json](../../../../contracts/power-automate/sanitized/ALWorkReportSubmittedNotifyReviewer.json) | Enabled |
 | 4 | `ALResolutionPublishedNotifyApplicant` | `US-05.4` (Core) | `2c3ca528-8d19-4bc4-9248-e23b09a84e01` | [us-05-4-notify-resolution.json](../../../../templates/us-05-4-notify-resolution.json) | `exit 0` | 2 | [ALResolutionPublishedNotifyApplicant.json](../../../../contracts/power-automate/sanitized/ALResolutionPublishedNotifyApplicant.json) | Disabled |
-| 5 | `ALAutomationFailureAlertSupport` | `US-05.5` (Core) | `a1f5f1f6-a799-46bf-9098-4c460f4c3c2a` | [us-05-5-automation-failure-alert.json](../../../../templates/us-05-5-automation-failure-alert.json) | **`exit 1` (REFUSED)** | N/A | **EXCLUDED** (see §4) | Enabled |
+| 5 | `ALAutomationFailureAlertSupport` | `US-05.5` (Core) | `a1f5f1f6-a799-46bf-9098-4c460f4c3c2a` | [us-05-5-automation-failure-alert.json](../../../../templates/us-05-5-automation-failure-alert.json) | `exit 0` *(remediated `CF-LAW05-001`)* | 14 | [ALAutomationFailureAlertSupport.json](../../../../contracts/power-automate/sanitized/ALAutomationFailureAlertSupport.json) | Enabled (`statecode=1, statuscode=2`) |
 | 6 | `ALInfoRequestNotifyApplicant` | Optional / post-EPIC 05 | Not in YAML | None | `exit 0` | 2 | [ALInfoRequestNotifyApplicant.json](../../../../contracts/power-automate/sanitized/ALInfoRequestNotifyApplicant.json) | Disabled |
 | 7 | `ALOfficerAssignmentNotify` | Optional / post-EPIC 05 | Not in YAML | None | `exit 0` | 2 | [ALOfficerAssignmentNotify.json](../../../../contracts/power-automate/sanitized/ALOfficerAssignmentNotify.json) | Disabled |
 | 8 | `ALRequestSubmittedConfirmApplicant` | Optional / post-EPIC 05 | Not in YAML | None | `exit 0` | 2 | [ALRequestSubmittedConfirmApplicant.json](../../../../contracts/power-automate/sanitized/ALRequestSubmittedConfirmApplicant.json) | Disabled |
@@ -79,15 +79,18 @@ All 3 optional workflows already implement the `US-05.5` resilience standard (`4
 
 ---
 
-## 4. P0 Security Finding — `US-05.5` (`ALAutomationFailureAlertSupport`)
+## 4. P0 Security Finding — `US-05.5` (`ALAutomationFailureAlertSupport`) — **REMEDIATED (`CF-LAW05-001`)**
 
-- **Status:** **P0 REMEDIATION REQUIRED — EXCLUDED FROM GIT**
-- **Observation:** `allsetic-power-automate-engine sanitize-export` **refused** the DEV `1.0.0.12` export of `ALAutomationFailureAlertSupport` (`exit 1`) with error:
-  > `Forbidden literal email address in template/contract` (`LAW-05`).
-- **Handling in this task:** The raw export was **not** copied, read into source control, or quoted here. No literal email value is stored in this repository.
-- **Comparison with frozen baseline:** The frozen baseline template [us-05-5-automation-failure-alert.json](../../../../templates/us-05-5-automation-failure-alert.json) has **zero** literal emails and correctly binds `emailMessage/To` to `@trim(parameters('AL Support Notification Email (al_SupportNotificationEmail)'))`.
-- **Root cause hypothesis (to confirm in DEV during authorized remediation):** In DEV `1.0.0.12`, either `defaultValue` of the `AL Support Notification Email (al_SupportNotificationEmail)` parameter or `emailMessage/To` in `Send_Support_Failure_Alert_Email` contains a hardcoded literal email address instead of an empty default / environment variable reference.
-- **Required fix:** Replace the literal email in DEV (and in any solution package source) with the `al_SupportNotificationEmail` environment variable reference (with empty `defaultValue: ""` in the workflow definition), re-export read-only, and verify `sanitize-export` exits `0` before committing or re-applying via the engine.
+- **Status:** **RESOLVED IN DEV (`2026-12-25`, `CF-LAW05-001`)** — **8/8 workflows pass `sanitize-export` (`exit 0`)**.
+- **Original finding:** `allsetic-power-automate-engine sanitize-export` refused the initial DEV `1.0.0.12` export (`exit 1`: `Forbidden literal email address in template/contract`, `LAW-05`).
+- **Root cause confirmed:** `environmentvariabledefinition.xml` for `al_SupportNotificationEmail` was clean (`defaultvalue` empty) and DEV already had an active `environmentvariablevalue` row (`already_present`), but `clientdata` of `ALAutomationFailureAlertSupport` stored a literal email inside `properties.definition.parameters["AL Support Notification Email (al_SupportNotificationEmail)"].defaultValue`.
+- **Remediation executed (DEV only, `env_lock` acquired & released):**
+  - Verified `OrganizationId` and `Friendly Name: DEV` (`LAW-11`).
+  - Backed up `clientdata` to local scratch outside Git.
+  - Patched ONLY `parameters["AL Support Notification Email (al_SupportNotificationEmail)"].defaultValue = ""` (keeping `Send_Support_Failure_Alert_Email` bound to `@trim(parameters('AL Support Notification Email (al_SupportNotificationEmail)'))` and preserving `statecode=1, statuscode=2`).
+  - Re-read DEV workflow: `default_value_after_empty: true`, `remaining_emails_after: 0`.
+  - Re-exported `CaseFlow` unmanaged solution read-only and ran `sanitize-export`: **`exit 0` (14 normalizations)** → saved to [ALAutomationFailureAlertSupport.json](../../../../contracts/power-automate/sanitized/ALAutomationFailureAlertSupport.json). Full re-check across all 8 exported workflows: **`ok=8 fail=0`**.
+- **Hygiene:** Zero literal emails, tokens, org URLs, or secrets are stored in this repository.
 
 ---
 

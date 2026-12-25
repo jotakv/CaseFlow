@@ -115,9 +115,13 @@ def traceability():
             evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md)"
             state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); pendiente plugin servidor US-04.1/US-04.2"
         elif sid in {"US-04.1", "US-04.2", "US-04.6"}:
-            artifact = "repo hermano `caseflow-plugins` (net10.0 offline)"
-            evidence = "127/127 xUnit PASS (offline); pendiente multi-target `net462` y despliegue DEV"
-            state = "Núcleo de dominio y tests offline verificados en `caseflow-plugins`; sin desplegar en DEV"
+            artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`)"
+            evidence = "149/149 xUnit PASS (offline); pendiente `CaseFlow.Plugins.snk` y Fase B en DEV"
+            state = "Fase A unificada y verificada offline (`CF-D1-002`); adaptadores IPlugin listos; pendiente firma `.snk` y despliegue DEV"
+        elif sid == "US-04.3":
+            artifact = "repo hermano `caseflow-plugins` (`AssignCaseWork.cs` verbatim de `CaseFlow.Plugins`)"
+            evidence = "[Evidencia US-04.3](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)"
+            state = "Desplegado/probado en DEV (sin `ExecutePrivilegeName`); código DEV preservado verbatim en `caseflow-plugins` (`CF-D1-002`)"
         elif epic_num == "05" and path.exists():
             contract = "[caseflow-epic05.yaml](../contracts/power-automate/caseflow-epic05.yaml)"
             drift = "[Reconciliación G-03](../docs/sdd/epic-05/evidences/G-03-drift-reconciliation.md)"
@@ -127,7 +131,7 @@ def traceability():
                 state = "To Do vs activado/probado reportado; drift DEV 1.0.0.12 exportado y saneado; KB-C03"
             elif sid == "US-05.5":
                 evidence = drift
-                state = "ALERTA LAW-05: sanitize-export rechazó el flujo DEV 1.0.0.12 (email literal); remediación pendiente en DEV"
+                state = "LAW-05 remediado en DEV (CF-LAW05-001): defaultValue vacío, 8/8 flujos saneados (exit 0); conciliación global pendiente antes de apply"
             else:
                 evidence = drift
                 state = "Spec, JSON congelado, contrato y snapshot saneado DEV 1.0.0.12 observados; conciliación pendiente antes de apply"
