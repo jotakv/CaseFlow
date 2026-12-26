@@ -111,20 +111,41 @@ def traceability():
             artifact = f"[{resource}](../apps/mda-webresources/{resource})"
             evidence = "[Readiness UX y pruebas Node](../docs/sdd/epic-01/evidences/EPIC-01-ux-readiness.md)"
             state = "UX/adaptadores locales con pruebas simuladas PASS; sin despliegue ni Rung 4; no cierra criterios de producto"
+            if sid != "US-01.6":
+                artifact += " · [caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js)"
+                evidence += " · [Comandos MDA en DEV](../docs/sdd/epic-01/evidences/US-01.2-01.3-01.5-mda-commands-evidence.md)"
+                state += "; comandos `caseflow_commands.js` desplegados en DEV (1.0.0.13–1.0.0.18) y probados E2E manual CF-001054"
+        elif sid == "US-01.5":
+            artifact = "[caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js)"
+            evidence = "[Comandos MDA en DEV](../docs/sdd/epic-01/evidences/US-01.2-01.3-01.5-mda-commands-evidence.md)"
+            state = "Parcial: Move to Final Decision y Close Request desplegados en DEV, probados por script; aprobar/rechazar pendiente de US-04.5"
+        elif sid == "US-02.2":
+            artifact = "apps/canvas/ (unpack `al_caseflow_e9295`, `scrMyTasks`)"
+            evidence = "[Evidencia US-02.2](../docs/sdd/epic-02/evidences/US-02.2-evidence.md)"
+            state = "Parcial: filtro de prioridad/estado corregido y Start vía `al_TransitionRequestStatus` publicados en DEV (26-12-2026); filtros no delegables"
         elif sid == "US-02.4":
             artifact = "apps/canvas/ (unpack `al_caseflow_e9295`)"
-            evidence = "[Auditoría G-13](../docs/sdd/epic-02/evidences/G-13-canvas-audit.md)"
-            state = "Fuente desempaquetada y auditada (8 Patch, 4 CRITICAL / 3 HIGH LAW-03); pendiente backend US-04.1/04.2/04.4"
+            evidence = "[Auditoría G-13](../docs/sdd/epic-02/evidences/G-13-canvas-audit.md) · [Evidencia US-02.4](../docs/sdd/epic-02/evidences/US-02.4-evidence.md)"
+            state = "Envío online vía `al_SubmitWorkReport` y Start vía `al_TransitionRequestStatus` publicados en DEV y probados E2E (CF-001054); offline y bloqueo servidor (US-04.2) pendientes"
         elif sid in {"US-03.2", "US-03.3"}:
             artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml)"
-            evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md)"
-            state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); pendiente plugin servidor US-04.1/US-04.2"
-        elif sid in {"US-04.1", "US-04.2", "US-04.6"}:
+            artifact += " · [apps/power-pages](../apps/power-pages/README.md)"
+            evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md) · [Actualización portal](../docs/sdd/epic-03/evidences/US-03.2-03.3-portal-update-evidence.md)"
+            state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); canal de origen, inglés y UX parcheados sobre el build (25/26-12-2026); envío Submitted bloqueado por KB-Q07"
+        elif sid == "US-04.1":
+            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`TransitionRequestStatus.cs`, desplegado) · repo hermano `caseflow-plugins` (Fase A, KB-C12)"
+            evidence = "[Evidencia US-04.1](../docs/sdd/epic-04/evidences/US-04.1-evidence.md)"
+            state = "Desplegado/probado en DEV: transiciones directas 19/19 + `WorkItemId` 4/4 PASS, E2E manual CF-001054; compuestas pendientes; reconciliar con `caseflow-plugins` (KB-C12)"
+        elif sid == "US-04.4":
+            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`SubmitWorkReport.cs`)"
+            evidence = "[Evidencia US-04.4](../docs/sdd/epic-04/evidences/US-04.4-evidence.md)"
+            state = "Parcial: `al_SubmitWorkReport` desplegado/probado en DEV (12/12 PASS, E2E CF-001054); `al_ReviewWorkReport` y protección T03 pendientes"
+        elif sid in {"US-04.2", "US-04.6"}:
             artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`)"
             evidence = "149/149 xUnit PASS (offline); pendiente `CaseFlow.Plugins.snk` y Fase B en DEV"
             state = "Fase A unificada y verificada offline (`CF-D1-002`); adaptadores IPlugin listos; pendiente firma `.snk` y despliegue DEV"
         elif sid == "US-04.3":
-            artifact = "repo hermano `caseflow-plugins` (`AssignCaseWork.cs` verbatim de `CaseFlow.Plugins`)"
+            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`AssignCaseWork.cs`, desplegado) · repo hermano `caseflow-plugins` (copia verbatim)"
             evidence = "[Evidencia US-04.3](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)"
             state = "Desplegado/probado en DEV (sin `ExecutePrivilegeName`); código DEV preservado verbatim en `caseflow-plugins` (`CF-D1-002`)"
         elif epic_num == "05" and path.exists():

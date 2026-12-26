@@ -6,6 +6,7 @@
     "IsSampleData": false,
     "IsWritable": true,
     "LogicalName": "al_review",
+    "MaxGetRowsCount": 500,
     "Name": "Reviews",
     "NativeCDSDataSourceInfoNameMapping": {
       "al_comments": "Comments",

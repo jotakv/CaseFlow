@@ -18,6 +18,11 @@
     "TableName": "team",
     "Views": "{\"@odata.context\":\"https://org63c8a319.crm4.dynamics.com/api/data/v9.0/$metadata#savedqueries(savedqueryid,name,querytype)\",\"value\":[{\"@odata.etag\":\"W/\\\"2084674\\\"\",\"name\":\"Local Business Owner Teams\",\"savedqueryid\":\"00000000-0000-0000-00aa-000010001024\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2084676\\\"\",\"name\":\"All Owner Teams\",\"savedqueryid\":\"00000000-0000-0000-00aa-000010001026\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2084677\\\"\",\"name\":\"My Owner Teams\",\"savedqueryid\":\"00000000-0000-0000-00aa-000010001027\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2084684\\\"\",\"name\":\"Team Associated View\",\"savedqueryid\":\"00000000-0000-0000-00aa-000010001205\",\"querytype\":2},{\"@odata.etag\":\"W/\\\"2085348\\\"\",\"name\":\"Teams Lookup View\",\"savedqueryid\":\"57e39843-404c-48e5-b1d9-1889098fb65c\",\"querytype\":64},{\"@odata.etag\":\"W/\\\"2085672\\\"\",\"name\":\"My Connections\",\"savedqueryid\":\"a596ff84-88fd-4eea-84f6-335b357e176a\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2085697\\\"\",\"name\":\"All Security Group Teams\",\"savedqueryid\":\"dea89ba4-eed0-41fe-adfc-35aa73456462\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2086445\\\"\",\"name\":\"All User Access Teams\",\"savedqueryid\":\"1811613a-143d-40fd-8d7b-7356ec7c9df5\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2086485\\\"\",\"name\":\"All Microsoft 365 Group Teams\",\"savedqueryid\":\"023e8fd1-8872-46ac-82b6-76f9eececc20\",\"querytype\":0},{\"@odata.etag\":\"W/\\\"2087375\\\"\",\"name\":\"Teams Advanced Find View\",\"savedqueryid\":\"7e24e807-9f95-4546-94c9-c4f29ec812ba\",\"querytype\":1}]}"
   },
-  "UnusedDataSources": {},
+  "UnusedDataSources": {
+    "environment_39a902ba": {
+      "entitySetName": "Environment",
+      "logicalName": "environment_39a902ba"
+    }
+  },
   "webApiVersion": "v9.0"
 }

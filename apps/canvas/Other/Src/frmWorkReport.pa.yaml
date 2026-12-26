@@ -762,36 +762,34 @@ Screens:
                                           LayoutMinWidth: =120
                                           OnSelect: |-
                                             =UpdateContext({locBusy: true});
-                                            UpdateContext(
-                                                {
-                                                    locStarted: IfError(
-                                                        Patch(
-                                                            'Work Items',
-                                                            varSelectedWorkItem,
-                                                            {
-                                                                'Work Item Status': 'Work Item Status'.'In Progress',
-                                                                'Started On': Coalesce(varSelectedWorkItem.'Started On', Now())
-                                                            }
-                                                        ),
-                                                        Notify(
-                                                            nfTxt.errStart & FirstError.Message,
-                                                            NotificationType.Error,
-                                                            5000
-                                                        );
-                                                        Blank()
+                                            With(
+                                                {action: If(varSelectedWorkItem.'Work Item Status' = 'Work Item Status'.Returned, "ResumeWork", "StartWork")},
+                                                IfError(
+                                                    Environment.al_TransitionRequestStatus({
+                                                        RequestId: varSelectedWorkItem.Request.Request,
+                                                        WorkItemId: varSelectedWorkItem.'Work Item',
+                                                        TargetStatus: 120910006,
+                                                        Action: action,
+                                                        ActorChannel: 120910002,
+                                                        OperationKey: "CANVAS|" & action & "|" & Text(varSelectedWorkItem.'Work Item') & "|" & Text(varSelectedWorkItem.'Modified On', "yyyymmddhhmmss"),
+                                                        CorrelationId: "CANVAS-" & action & "-" & Text(Now(), "yyyymmddhhmmssfff")
+                                                    });
+                                                    Set(varSelectedWorkItem, LookUp('Work Items', 'Work Item' = varSelectedWorkItem.'Work Item'));
+                                                    Notify(
+                                                        nfTxt.okStarted,
+                                                        NotificationType.Success,
+                                                        3000
+                                                    );
+                                                    Refresh('Work Items');
+                                                    Refresh(Assignments);
+                                                    Refresh(Requests),
+
+                                                    Notify(
+                                                        nfTxt.errStart & FirstError.Message,
+                                                        NotificationType.Error,
+                                                        5000
                                                     )
-                                                }
-                                            );
-                                            If(
-                                                !IsBlank(locStarted),
-                                                Set(varSelectedWorkItem, locStarted);
-                                                Notify(
-                                                    nfTxt.okStarted,
-                                                    NotificationType.Success,
-                                                    3000
-                                                );
-                                                Refresh('Work Items');
-                                                Refresh(Assignments)
+                                                )
                                             );
                                             UpdateContext({locBusy: false})
                                           RadiusBottomLeft: =6
@@ -1284,137 +1282,92 @@ Screens:
                                                     4000
                                                 ),
                                                 UpdateContext({locBusy: true, locNameAttempted: false, locSubmitAttempted: false});
-                                                // 1. Report: reuse the submitted report on retry, submit the current draft, or create a new version
+                                                // 1. Save the draft: update the current draft or create the next version as Draft
                                                 UpdateContext(
                                                     {
-                                                        locSubmitted: If(
-                                                            locTaskRetry,
-                                                            varCurrentReport,
-                                                            IfError(
-                                                                If(
-                                                                    !IsBlank(varCurrentReport) && varCurrentReport.'Report Status' = 'Report Status'.Draft,
+                                                        locDraft: IfError(
+                                                            If(
+                                                                !IsBlank(varCurrentReport) && varCurrentReport.'Report Status' = 'Report Status'.Draft,
+                                                                Patch(
+                                                                    'Work Reports',
+                                                                    varCurrentReport,
+                                                                    {
+                                                                        Name: txtRptName.Text,
+                                                                        Summary: txtRptSummary.Text,
+                                                                        Findings: txtRptFindings.Text,
+                                                                        Recommendation: txtRptRecommendation.Text,
+                                                                        Result: drpRptResult.Selected.Value
+                                                                    }
+                                                                ),
+                                                                Coalesce(
+                                                                    LookUp('Work Reports', 'Client Operation ID' = locOpId),
                                                                     Patch(
                                                                         'Work Reports',
-                                                                        varCurrentReport,
+                                                                        Defaults('Work Reports'),
                                                                         {
                                                                             Name: txtRptName.Text,
                                                                             Summary: txtRptSummary.Text,
                                                                             Findings: txtRptFindings.Text,
                                                                             Recommendation: txtRptRecommendation.Text,
                                                                             Result: drpRptResult.Selected.Value,
-                                                                            'Report Status': 'Report Status'.Submitted,
-                                                                            'Submitted On': Now()
-                                                                        }
-                                                                    ),
-                                                                    Coalesce(
-                                                                        LookUp('Work Reports', 'Client Operation ID' = locOpId),
-                                                                        Patch(
-                                                                            'Work Reports',
-                                                                            Defaults('Work Reports'),
-                                                                            {
-                                                                                Name: txtRptName.Text,
-                                                                                Summary: txtRptSummary.Text,
-                                                                                Findings: txtRptFindings.Text,
-                                                                                Recommendation: txtRptRecommendation.Text,
-                                                                                Result: drpRptResult.Selected.Value,
-                                                                                'Report Status': 'Report Status'.Submitted,
-                                                                                'Submitted On': Now(),
-                                                                                'Work Item': varSelectedWorkItem,
-                                                                                'Author User': nfCurrentUser,
-                                                                                'Version Number (al_versionnumber)': Coalesce(
-                                                                                    Max(
-                                                                                        Filter(
-                                                                                            'Work Reports',
-                                                                                            'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
-                                                                                        ),
-                                                                                        ThisRecord.'Version Number (al_versionnumber)'
+                                                                            'Report Status': 'Report Status'.Draft,
+                                                                            'Work Item': varSelectedWorkItem,
+                                                                            'Author User': nfCurrentUser,
+                                                                            'Version Number (al_versionnumber)': Coalesce(
+                                                                                Max(
+                                                                                    Filter(
+                                                                                        'Work Reports',
+                                                                                        'Work Item'.'Work Item' = varSelectedWorkItem.'Work Item'
                                                                                     ),
-                                                                                    0
-                                                                                ) + 1,
-                                                                                'Supersedes Report': varCurrentReport,
-                                                                                'Client Operation ID': locOpId
-                                                                            }
-                                                                        )
+                                                                                    ThisRecord.'Version Number (al_versionnumber)'
+                                                                                ),
+                                                                                0
+                                                                            ) + 1,
+                                                                            'Supersedes Report': varCurrentReport,
+                                                                            'Client Operation ID': locOpId
+                                                                        }
                                                                     )
-                                                                ),
-                                                                Notify(
-                                                                    nfTxt.errSubmit & FirstError.Message,
-                                                                    NotificationType.Error,
-                                                                    5000
-                                                                );
-                                                                Blank()
-                                                            )
+                                                                )
+                                                            ),
+                                                            Notify(
+                                                                nfTxt.errSubmit & FirstError.Message,
+                                                                NotificationType.Error,
+                                                                5000
+                                                            );
+                                                            Blank()
                                                         )
                                                     }
                                                 );
+                                                // 2. Submit on the server: report + previous version + work item + request in one transaction
                                                 If(
-                                                    !IsBlank(locSubmitted),
-                                                    Set(varCurrentReport, locSubmitted);
-                                                    UpdateContext({locOpId: Text(GUID())});
-                                                    // 2. Mark the previous submitted version as Superseded (idempotent)
-                                                    With(
-                                                        {
-                                                            prevReport: If(
-                                                                !IsBlank(locSubmitted.'Supersedes Report'),
-                                                                LookUp(
-                                                                    'Work Reports',
-                                                                    'Work Report' = locSubmitted.'Supersedes Report'.'Work Report'
-                                                                )
-                                                            )
-                                                        },
-                                                        If(
-                                                            !IsBlank(prevReport) && prevReport.'Report Status' = 'Report Status'.Submitted,
-                                                            IfError(
-                                                                Patch(
-                                                                    'Work Reports',
-                                                                    prevReport,
-                                                                    {'Report Status': 'Report Status'.Superseded}
-                                                                ),
-                                                                Notify(
-                                                                    nfTxt.errSupersede & FirstError.Message,
-                                                                    NotificationType.Warning,
-                                                                    5000
-                                                                );
-                                                                Blank()
-                                                            )
-                                                        )
-                                                    );
-                                                    // 3. Work item: move to Submitted
-                                                    UpdateContext(
-                                                        {
-                                                            locTaskUpdated: IfError(
-                                                                Patch(
-                                                                    'Work Items',
-                                                                    varSelectedWorkItem,
-                                                                    {
-                                                                        'Work Item Status': 'Work Item Status'.Submitted,
-                                                                        'Submitted On': Now()
-                                                                    }
-                                                                ),
-                                                                Notify(
-                                                                    nfTxt.errTaskUpdate & FirstError.Message & nfTxt.retryHint,
-                                                                    NotificationType.Error,
-                                                                    6000
-                                                                );
-                                                                Blank()
-                                                            )
-                                                        }
-                                                    );
-                                                    If(
-                                                        !IsBlank(locTaskUpdated),
-                                                        Set(varSelectedWorkItem, locTaskUpdated);
+                                                    !IsBlank(locDraft),
+                                                    IfError(
+                                                        Environment.al_SubmitWorkReport({
+                                                            WorkReportId: locDraft.'Work Report',
+                                                            ClientOperationId: locOpId,
+                                                            CorrelationId: "CANVAS-SubmitReport-" & Text(Now(), "yyyymmddhhmmssfff")
+                                                        });
                                                         Notify(
                                                             nfTxt.okSubmitted,
                                                             NotificationType.Success,
                                                             3000
                                                         );
+                                                        UpdateContext({locOpId: Text(GUID())});
+                                                        Refresh('Work Reports');
                                                         Refresh('Work Items');
                                                         Refresh(Assignments);
-                                                        Refresh('Work Reports');
+                                                        Refresh(Requests);
+                                                        Set(varSelectedWorkItem, LookUp('Work Items', 'Work Item' = varSelectedWorkItem.'Work Item'));
                                                         Set(varCurrentReport, Blank());
                                                         UpdateContext({locBusy: false, locTaskRetry: false});
                                                         Navigate(scrMyTasks, ScreenTransition.Fade),
-                                                        UpdateContext({locTaskRetry: true})
+
+                                                        Notify(
+                                                            nfTxt.errSubmit & FirstError.Message,
+                                                            NotificationType.Error,
+                                                            6000
+                                                        );
+                                                        Set(varCurrentReport, LookUp('Work Reports', 'Work Report' = locDraft.'Work Report'))
                                                     )
                                                 );
                                                 UpdateContext({locBusy: false})

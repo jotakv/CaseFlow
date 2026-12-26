@@ -6,6 +6,7 @@
     "IsSampleData": false,
     "IsWritable": true,
     "LogicalName": "al_requesttype",
+    "MaxGetRowsCount": 500,
     "Name": "Request Types",
     "NativeCDSDataSourceInfoNameMapping": {
       "al_allowsadditionalinfo": "Allowsadditionalinfo",
@@ -57,6 +58,7 @@
     "TrimmedViewName": true,
     "Type": "ViewInfo",
     "ViewInfoNameMapping": {
+      "01fe0e94-903a-47ec-b448-a4ebb9b49412": "CaseFlow1 bot Answers",
       "0ee08b16-97df-4613-8d29-0f791f8d0ff0": "Active Request Types",
       "0f0c3a55-dcc5-45b7-90d4-0938979c165d": "Request Type Associated View",
       "7e0f12a4-e7f7-f111-a2ce-6045bd8c2903": "CaseFlow - All Request Types",

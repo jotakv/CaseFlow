@@ -6,6 +6,7 @@
     "IsSampleData": false,
     "IsWritable": true,
     "LogicalName": "businessunit",
+    "MaxGetRowsCount": 500,
     "Name": "Business Units",
     "NativeCDSDataSourceInfoNameMapping": {
       "address1_addresstypecode": "Address 1: Address Type",
@@ -277,6 +278,8 @@
       "business_unit_msdyn_solutionhealthruleargument": "Solution Health Rule Arguments",
       "business_unit_msdyn_virtualtablecolumncandidate": "Virtual Table Column Candidates",
       "business_unit_msdynce_botcontent": "BotContents",
+      "business_unit_msdynce_course": "Courses",
+      "business_unit_msdynce_registration": "Registrations",
       "business_unit_mspcat_catalogsubmissionfiles": "Catalog Submission Files",
       "business_unit_mspcat_packagestore": "Package Submission Stores",
       "business_unit_new_interactionforemail": "Interactions for Email",

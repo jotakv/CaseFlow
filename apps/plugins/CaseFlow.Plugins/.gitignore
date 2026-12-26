@@ -1,0 +1,21 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# msbuild output directories
+/bin
+/obj
+
+# vs intermediate directory
+/.vs
+
+# MSBuild Binary and Structured Log
+*.binlog
+
+# Strong-name key: keep it out of the public repository (store it privately)
+*.snk
+
+# Local outputs of the tools
+tools/test_ids_api.json
+tools/registered.json
+tools/__pycache__/
+tools/test_ids_transition.json
+tools/test_ids_submit.json

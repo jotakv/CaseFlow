@@ -4,11 +4,10 @@
 **Versión de la solución:** de `1.0.0.4` a **`1.0.0.7`**
 **Herramientas:** Power Platform CLI (`pac` 2.17.1) para exportar e importar la solución, Dataverse Web API, y el plugin de Power Automate para el historial de ejecuciones.
 
-> ## ⚠️ Custom API `al_AssignCaseWork`: NO EXISTE en DEV
-> La Custom API `al_AssignCaseWork` (US-04.3, Kevin) **todavía no existe** en DEV. Por eso:
+> ## ⚠️ Custom API `al_AssignCaseWork`: por el momento no existe en DEV
 > - **US-05.1 `AL Request Submitted Auto Assign`** está importado en CaseFlow, pero **no se puede activar**. Al guardar, Power Automate valida la acción y rechaza la activación con el error `InvalidOpenApiFlow` (`GetMetadataForUnboundAction`).
 > - **Ninguno de sus criterios de aceptación (CA-01, CA-02 y CA-03) se pudo probar.** Esto incluye CA-02 ("sin regla queda pendiente"), aunque esa rama no llame a la API.
-> - Ya existen la clave alternativa `al_al_assign_key_unique` sobre `al_assignment.al_assignmentkey` (activa) y el valor `120910006` (AutomationFailed) de `al_eventtype`.
+> - Se ha creado la clave alternativa `al_al_assign_key_unique` sobre `al_assignment.al_assignmentkey` (activa) y el valor `120910006` (AutomationFailed) de `al_eventtype`.
 >
 > **Esta parte queda en espera** hasta que se despliegue `al_AssignCaseWork`. Después hay que activar el flujo y ejecutar CA-01, CA-02 y CA-03 de US-05.1, más su parte de US-05.5 CA-02.
 

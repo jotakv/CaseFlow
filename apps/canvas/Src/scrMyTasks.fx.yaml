@@ -448,34 +448,26 @@ scrMyTasks As screen:
                                 selStatus: Coalesce(drpTasksStatus.Selected.Value, "All statuses"),
                                 selPriority: Coalesce(drpTasksPriority.Selected.Value, "All priorities")
                             },
-                            With(
-                                {
-                                    allStatuses: selStatus = "All statuses",
-                                    statusVal: LookUp(Choices('Work Items'.'Work Item Status'), Text(Value) = selStatus).Value,
-                                    allPriorities: selPriority = "All priorities",
-                                    priorityVal: LookUp(Choices('Work Items'.Priority), Text(Value) = selPriority).Value
-                                },
-                                Filter(
-                                    Assignments,
-                                    'Assignment Role' =
-                                        LookUp(
-                                            Choices(Assignments.'Assignment Role'),
-                                            Text(Value) = "Technician"
-                                        ).Value,
+                            Filter(
+                                Assignments,
+                                'Assignment Role' =
+                                    LookUp(
+                                        Choices(Assignments.'Assignment Role'),
+                                        Text(Value) = "Technician"
+                                    ).Value,
                         
-                                    'Assignment Status' =
-                                        LookUp(
-                                            Choices(Assignments.'Assignment Status'),
-                                            Text(Value) = "Active"
-                                        ).Value,
+                                'Assignment Status' =
+                                    LookUp(
+                                        Choices(Assignments.'Assignment Status'),
+                                        Text(Value) = "Active"
+                                    ).Value,
                         
-                                    ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds),
-                                    'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
-                                    'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
-                                    'Work Item'.'Work Item Status' = 'Work Item Status'.Returned,
-                                    allStatuses || 'Work Item'.'Work Item Status' = statusVal,
-                                    allPriorities || 'Work Item'.Priority = priorityVal
-                                )
+                                ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds),
+                                'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
+                                'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
+                                'Work Item'.'Work Item Status' = 'Work Item Status'.Returned,
+                                selStatus = "All statuses" || Text('Work Item'.'Work Item Status') = selStatus,
+                                selPriority = "All priorities" || Text('Work Item'.Priority) = selPriority
                             )
                         )
                     Layout: =Layout.Vertical
@@ -507,7 +499,7 @@ scrMyTasks As screen:
                         Wrap: =false
                         X: =16
                         Y: =11
-                        ZIndex: =47
+                        ZIndex: =1
 
                     bdgTasksRowPriority As modernText:
                         AccessibleLabel: =nfTxt.priorityAccPrefix & Self.Text
@@ -545,7 +537,7 @@ scrMyTasks As screen:
                         Wrap: =false
                         X: =galTasks.TemplateWidth * 0.50
                         Y: =20
-                        ZIndex: =48
+                        ZIndex: =2
 
                     rectTasksRowDivider As rectangle:
                         BorderColor: =App.Theme.Colors.Darker40
@@ -554,7 +546,7 @@ scrMyTasks As screen:
                         OnSelect: =Select(Parent)
                         Width: =Parent.TemplateWidth
                         Y: =Parent.TemplateHeight - 1
-                        ZIndex: =49
+                        ZIndex: =3
 
                     lblTasksRowDue As modernText:
                         AccessibleLabel: =nfTxt.dueDatePrefix & Self.Text
@@ -574,7 +566,7 @@ scrMyTasks As screen:
                         Wrap: =false
                         X: =galTasks.TemplateWidth * 0.62
                         Y: =20
-                        ZIndex: =50
+                        ZIndex: =4
 
                     lblTasksRowDesc As modernText:
                         AccessibleLabel: =nfTxt.descriptionPrefix & Self.Text
@@ -594,7 +586,7 @@ scrMyTasks As screen:
                         Wrap: =false
                         X: =16
                         Y: =33
-                        ZIndex: =51
+                        ZIndex: =5
 
                     btnTasksDetail As modernButton:
                         AccessibleLabel: =nfTxt.openDetailsFor & ThisItem.'Work Item'.Name
@@ -615,7 +607,7 @@ scrMyTasks As screen:
                         Width: =84
                         X: =galTasks.TemplateWidth - 16 - 104 - 8 - 84
                         Y: =16
-                        ZIndex: =52
+                        ZIndex: =6
 
                     bdgTasksRowStatus As modernText:
                         AccessibleLabel: =nfTxt.statusPrefix & Self.Text
@@ -654,7 +646,7 @@ scrMyTasks As screen:
                         Wrap: =false
                         X: =If((galTasks.TemplateWidth >= 760), galTasks.TemplateWidth * 0.36, 16)
                         Y: =If((galTasks.TemplateWidth >= 760), 20, 34)
-                        ZIndex: =53
+                        ZIndex: =7
 
                     btnTasksStart As modernButton:
                         AccessibleLabel: =Self.Text & nfTxt.workOnSep & ThisItem.'Work Item'.Name
@@ -664,34 +656,36 @@ scrMyTasks As screen:
                         FontWeight: =FontWeight.Semibold
                         Layout: =ButtonLayout.TextOnly
                         OnSelect: |-
-                            =Set(
-                                varSelectedWorkItem,
-                                If(
-                                    ThisItem.'Work Item'.'Work Item Status' =
-                                        'Work Item Status'.Assigned ||
-                                    ThisItem.'Work Item'.'Work Item Status' =
-                                        'Work Item Status'.Returned,
+                            =With(
+                                {wi: LookUp('Work Items', 'Work Item' = ThisItem.'Work Item'.'Work Item')},
+                                With(
+                                    {action: If(wi.'Work Item Status' = 'Work Item Status'.Returned, "ResumeWork", "StartWork")},
+                                    If(
+                                        // Already in progress: just continue to the report form
+                                        wi.'Work Item Status' = 'Work Item Status'.'In Progress',
+                                        Set(varSelectedWorkItem, wi),
                             
-                                    IfError(
-                                        Patch(
-                                            'Work Items',
-                                            ThisItem.'Work Item',
-                                            {
-                                                'Work Item Status':
-                                                    'Work Item Status'.'In Progress',
-                                                'Started On':
-                                                    Coalesce(ThisItem.'Work Item'.'Started On', Now())
-                                            }
-                                        ),
-                                        Notify(
-                                            nfTxt.errStart & FirstError.Message,
-                                            NotificationType.Error,
-                                            5000
-                                        );
-                                        Blank()
-                                    ),
+                                        // Assigned or Returned: the server moves the work item and the request
+                                        IfError(
+                                            Environment.al_TransitionRequestStatus({
+                                                RequestId: wi.Request.Request,
+                                                WorkItemId: wi.'Work Item',
+                                                TargetStatus: 120910006,
+                                                Action: action,
+                                                ActorChannel: 120910002,
+                                                OperationKey: "CANVAS|" & action & "|" & Text(wi.'Work Item') & "|" & Text(wi.'Modified On', "yyyymmddhhmmss"),
+                                                CorrelationId: "CANVAS-" & action & "-" & Text(Now(), "yyyymmddhhmmssfff")
+                                            });
+                                            Set(varSelectedWorkItem, LookUp('Work Items', 'Work Item' = ThisItem.'Work Item'.'Work Item')),
                             
-                                    ThisItem.'Work Item'
+                                            Notify(
+                                                nfTxt.errStart & FirstError.Message,
+                                                NotificationType.Error,
+                                                5000
+                                            );
+                                            Set(varSelectedWorkItem, Blank())
+                                        )
+                                    )
                                 )
                             );
                             
@@ -711,6 +705,7 @@ scrMyTasks As screen:
                             
                                 Refresh('Work Items');
                                 Refresh(Assignments);
+                                Refresh(Requests);
                             
                                 Navigate(
                                     frmWorkReport,
@@ -726,7 +721,7 @@ scrMyTasks As screen:
                         Width: =104
                         X: =galTasks.TemplateWidth - 16 - 104
                         Y: =16
-                        ZIndex: =54
+                        ZIndex: =8
 
             conTasksEmptyCard As groupContainer.horizontalAutoLayoutContainer:
                 BorderColor: =RGBA(225, 229, 235, 1)

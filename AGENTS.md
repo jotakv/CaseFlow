@@ -1,6 +1,6 @@
 # Trabajar en CaseFlow
 
-Este repositorio mantiene conocimiento de CaseFlow, especificaciones SDD y plantillas JSON de automatización. No contiene los motores .NET, sus proyectos, esquemas YAML ni sus tests. Los informes sobre ellos no son pruebas ejecutadas aquí.
+Este repositorio mantiene conocimiento de CaseFlow, especificaciones SDD y plantillas JSON de automatización. No contiene los motores .NET, sus proyectos, esquemas YAML ni sus tests. Desde el 26-12-2026 `apps/` guarda además el código desplegado en DEV de las Custom APIs (`apps/plugins/`), los comandos de la app de gestión (`apps/mda-webresources/`), la Canvas App desempaquetada (`apps/canvas/`) y el parche del portal (`apps/power-pages/`); sus scripts actúan sobre DEV y solo se ejecutan con autorización explícita. Los informes sobre ellos no son pruebas ejecutadas aquí.
 
 ## Inicio de sesión
 

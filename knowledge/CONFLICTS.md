@@ -92,6 +92,14 @@ Resolución técnica (`CF-D1-002`): **prevalece el contrato real desplegado en D
 
 Aplicación local (2026-12-25): [UX EPIC 01](../docs/sdd/epic-01/evidences/EPIC-01-ux-readiness.md) y [US-01.3](../docs/sdd/epic-01/specs/US-01.3-spec.md) consumen ocho entradas y cuatro salidas reales; `Technician` requiere trabajo existente. La creación atómica de trabajo + asignación descrita como propuesta en la spec no queda implementada por este adaptador; permanece pendiente `US-01.3-D01` en [decisiones abiertas](OPEN_QUESTIONS.md).
 
+## KB-C12 — Código de Custom APIs en DEV (`apps/plugins/`) frente a `caseflow-plugins` (`CF-D1-002`)
+
+Fuentes: [CF-D1-002](../docs/sdd/epic-04/specs/CF-D1-002-caseflow-plugins-unification.md) (repo hermano canónico `caseflow-plugins`, Fase A offline con `TransitionRequestStatus.cs` y `ValidateRequest.cs` propios, Fase B pendiente de `.snk`) y [apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (código **desplegado en DEV** el 25 y 26-12-2026: `AssignCaseWork.cs` modificado, `TransitionRequestStatus.cs`, `SubmitWorkReport.cs`, firmado con la `.snk` original).
+
+Diferencias: hay dos implementaciones de `TransitionRequestStatus`; la de DEV agrega la entrada opcional `WorkItemId` al contrato `G0-04` (cambio aditivo) y cambió el bloqueo y `ActorChannel` de `AssignCaseWork` (ver [US-04.3 §5](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)). Una Fase B que suba la DLL de `caseflow-plugins` sin estos cambios **rompe** la Canvas App (`WorkItemId`) y `al_SubmitWorkReport` (tipo ausente).
+
+Sin resolver. Propuesta: tomar `apps/plugins/` como punto de partida de la Fase B (o portar sus cambios a `caseflow-plugins`) y validar el contrato `WorkItemId` con Kevin. Hasta entonces, `apps/plugins/` describe lo que corre en DEV.
+
 ## Duplicación resuelta en navegación
 
 El cuerpo del README inicial coincidía con la especificación v2; ProductBacklog coincidía con el backlog de docs normalizando finales de línea. Ahora son entradas de navegación a esas fuentes. La copia de spec en [informes EPIC 01](../docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md) es idéntica por SHA-256 y se conserva como copia histórica, fuera de la autoridad canónica. La [baseline](audit/source-baseline.json) permite comprobar la conservación.

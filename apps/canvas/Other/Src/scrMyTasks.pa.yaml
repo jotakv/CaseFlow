@@ -396,34 +396,26 @@ Screens:
                                         selStatus: Coalesce(drpTasksStatus.Selected.Value, "All statuses"),
                                         selPriority: Coalesce(drpTasksPriority.Selected.Value, "All priorities")
                                     },
-                                    With(
-                                        {
-                                            allStatuses: selStatus = "All statuses",
-                                            statusVal: LookUp(Choices('Work Items'.'Work Item Status'), Text(Value) = selStatus).Value,
-                                            allPriorities: selPriority = "All priorities",
-                                            priorityVal: LookUp(Choices('Work Items'.Priority), Text(Value) = selPriority).Value
-                                        },
-                                        Filter(
-                                            Assignments,
-                                            'Assignment Role' =
-                                                LookUp(
-                                                    Choices(Assignments.'Assignment Role'),
-                                                    Text(Value) = "Technician"
-                                                ).Value,
+                                    Filter(
+                                        Assignments,
+                                        'Assignment Role' =
+                                            LookUp(
+                                                Choices(Assignments.'Assignment Role'),
+                                                Text(Value) = "Technician"
+                                            ).Value,
 
-                                            'Assignment Status' =
-                                                LookUp(
-                                                    Choices(Assignments.'Assignment Status'),
-                                                    Text(Value) = "Active"
-                                                ).Value,
+                                        'Assignment Status' =
+                                            LookUp(
+                                                Choices(Assignments.'Assignment Status'),
+                                                Text(Value) = "Active"
+                                            ).Value,
 
-                                            ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds),
-                                            'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
-                                            'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
-                                            'Work Item'.'Work Item Status' = 'Work Item Status'.Returned,
-                                            allStatuses || 'Work Item'.'Work Item Status' = statusVal,
-                                            allPriorities || 'Work Item'.Priority = priorityVal
-                                        )
+                                        ('Assignee User'.User = nfCurrentUser.User || 'Assignee Team'.Team in nfMyTeamIds),
+                                        'Work Item'.'Work Item Status' = 'Work Item Status'.Assigned ||
+                                        'Work Item'.'Work Item Status' = 'Work Item Status'.'In Progress' ||
+                                        'Work Item'.'Work Item Status' = 'Work Item Status'.Returned,
+                                        selStatus = "All statuses" || Text('Work Item'.'Work Item Status') = selStatus,
+                                        selPriority = "All priorities" || Text('Work Item'.Priority) = selPriority
                                     )
                                 )
                               LayoutMinHeight: =0
@@ -601,34 +593,36 @@ Screens:
                                     FontWeight: =FontWeight.Semibold
                                     Layout: =ButtonLayout.TextOnly
                                     OnSelect: |-
-                                      =Set(
-                                          varSelectedWorkItem,
-                                          If(
-                                              ThisItem.'Work Item'.'Work Item Status' =
-                                                  'Work Item Status'.Assigned ||
-                                              ThisItem.'Work Item'.'Work Item Status' =
-                                                  'Work Item Status'.Returned,
+                                      =With(
+                                          {wi: LookUp('Work Items', 'Work Item' = ThisItem.'Work Item'.'Work Item')},
+                                          With(
+                                              {action: If(wi.'Work Item Status' = 'Work Item Status'.Returned, "ResumeWork", "StartWork")},
+                                              If(
+                                                  // Already in progress: just continue to the report form
+                                                  wi.'Work Item Status' = 'Work Item Status'.'In Progress',
+                                                  Set(varSelectedWorkItem, wi),
 
-                                              IfError(
-                                                  Patch(
-                                                      'Work Items',
-                                                      ThisItem.'Work Item',
-                                                      {
-                                                          'Work Item Status':
-                                                              'Work Item Status'.'In Progress',
-                                                          'Started On':
-                                                              Coalesce(ThisItem.'Work Item'.'Started On', Now())
-                                                      }
-                                                  ),
-                                                  Notify(
-                                                      nfTxt.errStart & FirstError.Message,
-                                                      NotificationType.Error,
-                                                      5000
-                                                  );
-                                                  Blank()
-                                              ),
+                                                  // Assigned or Returned: the server moves the work item and the request
+                                                  IfError(
+                                                      Environment.al_TransitionRequestStatus({
+                                                          RequestId: wi.Request.Request,
+                                                          WorkItemId: wi.'Work Item',
+                                                          TargetStatus: 120910006,
+                                                          Action: action,
+                                                          ActorChannel: 120910002,
+                                                          OperationKey: "CANVAS|" & action & "|" & Text(wi.'Work Item') & "|" & Text(wi.'Modified On', "yyyymmddhhmmss"),
+                                                          CorrelationId: "CANVAS-" & action & "-" & Text(Now(), "yyyymmddhhmmssfff")
+                                                      });
+                                                      Set(varSelectedWorkItem, LookUp('Work Items', 'Work Item' = ThisItem.'Work Item'.'Work Item')),
 
-                                              ThisItem.'Work Item'
+                                                      Notify(
+                                                          nfTxt.errStart & FirstError.Message,
+                                                          NotificationType.Error,
+                                                          5000
+                                                      );
+                                                      Set(varSelectedWorkItem, Blank())
+                                                  )
+                                              )
                                           )
                                       );
 
@@ -648,6 +642,7 @@ Screens:
 
                                           Refresh('Work Items');
                                           Refresh(Assignments);
+                                          Refresh(Requests);
 
                                           Navigate(
                                               frmWorkReport,
