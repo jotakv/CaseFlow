@@ -1008,3 +1008,9 @@ keys:
     table: communicationlog
     columns:
       - idempotencykey
+
+  - name: sh_opkey_unique
+    displayName: Status History Operation Key
+    table: statushistory
+    columns:
+      - operationkey
