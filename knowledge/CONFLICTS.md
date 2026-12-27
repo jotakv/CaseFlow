@@ -18,6 +18,8 @@ Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v
 
 Impacto: tecnología, licencias, capacidad y aceptación cambian. Pendiente: dueño de producto confirma el alcance de la siguiente entrega y se documenta la decisión sin modificar retroactivamente las fuentes históricas.
 
+Decisión Wave 0 (2026-12-27, MVP): aprobado diferir el modo offline móvil (`US-02.5`, `US-02.6`, `US-07.3`) a Fase 2 conforme a `ADR-009`; la primera demo será 100% online. Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
 <a id="kb-c03"></a>
 
 ## KB-C03 — To Do, checklist y cierre reportado de US-05.2
@@ -25,6 +27,8 @@ Impacto: tecnología, licencias, capacidad y aceptación cambian. Pendiente: due
 Fuentes: [backlog](../docs/CaseFlow_Product_Backlog_V1.1.md), US-05.2: To Do; [kit EPIC 05](../docs/sdd/epic-05/README.md), sección 6: checkbox pendiente; [spec](../docs/sdd/epic-05/specs/US-05.2-spec.md), sección 1: activado/probado; [evidencia](../docs/sdd/epic-05/evidences/US-05.2-evidence.md), sección 2: prueba OK reportada y Run IDs CA-01–03 por anexar.
 
 Impacto: cerrar una historia automáticamente ocultaría el nivel de prueba disponible. Pendiente: conciliar estados con evidencia por criterio; conservar la diferencia entre prueba funcional reportada y trazabilidad formal pendiente. La dependencia US-04.3 sigue marcada pendiente de despliegue en la propia spec.
+
+Decisión Wave 0 (2026-12-27, MVP): `AL Tech Assignment Notify` está verificado como `Activated` en `DEV` (`2026-12-27`); el cierre formal se realizará registrando Run IDs frescos durante `US-07.2`. Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 
 <a id="kb-c04"></a>
 
@@ -34,6 +38,8 @@ Fuentes: [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-1), D21/E21: 2
 
 Impacto: no hay correspondencia 1:1 documentada y no se pueden sumar ambos presupuestos. Pendiente: acordar qué alcance y estimación rigen la siguiente entrega, incluyendo trabajo ya realizado y responsabilidades. La extracción no recalcula ni valida planificación.
 
+Decisión Wave 0 (2026-12-27, MVP): el Backlog V1.1 (39 historias `US-*`) es la referencia oficial de alcance; el Excel consolidado se conserva únicamente como histórico. Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
 <a id="kb-c05"></a>
 
 ## KB-C05 — Variables y automatización: faltan frente a avance reportado
@@ -42,6 +48,8 @@ Fuentes: [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-2), filas 16�
 
 Impacto: repetir aprovisionamiento puede ser innecesario. Pendiente: actualizar el estado de planificación con evidencia de cada componente y entorno. No concluir que todas las conexiones y variables estén operativas por existir definiciones.
 
+Decisión Wave 0 (2026-12-27, MVP): estado real verificado en `DEV` (`CaseFlow` `1.0.0.18`, `12` definiciones de variables, `4/5` flujos core activados y `US-05.4` en `Draft`, `al_TestNotificationOverrideEmail` pendiente de valor). Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) (`KB-Q04`).
+
 <a id="kb-c06"></a>
 
 ## KB-C06 — Seguridad diseñada frente a privilegios reportados
@@ -49,6 +57,8 @@ Impacto: repetir aprovisionamiento puede ser innecesario. Pendiente: actualizar 
 Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), RN-07/08/20/21 y sección 11; [informe de seguridad](../docs/sdd/epic-01/reports/CaseFlow_Security_Implementation_Report.md), sección 3; [Excel](extracted/CaseFlow_Plan_Siguientes_Pasos.md#hoja-3), filas 5 y 14.
 
 Impacto: propiedad OrganizationOwned y lecturas Global/Local necesitan evaluación frente al aislamiento esperado. Pendiente: decisión de propiedad por tabla y pruebas con identidades distintas, sin recrear tablas automáticamente.
+
+Decisión Wave 0 (2026-12-27, MVP): no recrear tablas `OrganizationOwned` en el MVP (aceptado temporalmente y documentado en `US-07.1`); evaluar ajuste de lectura `Basic (User)` para `CaseFlow - Technician` en `al_workitem`/`al_workreport`; prohibición estricta de exponer `al_resolution.al_internalnotes` en el portal (`US-03.5` + `US-07.1`). Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 
 <a id="kb-c07"></a>
 
@@ -65,6 +75,8 @@ Impacto: 60, 82, 86 y 140 tests describen distintas revisiones del motor, no una
 Fuentes: [spec](../docs/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md), sección 17.2: primera solución CaseFlow_Core; [informe modelo](../docs/sdd/epic-01/reports/CaseFlow_Dataverse_DataModel_Implementation_Report.md), sección A: CaseFlow no administrada.
 
 Impacto: comandos y promoción ALM dependen del nombre real. Pendiente: documentar la adopción o evolución de la nomenclatura, sin renombrar solución ni asumir modularización ya realizada.
+
+Decisión Wave 0 (2026-12-27, MVP): se confirma la solución no administrada real `CaseFlow` (`1.0.0.18` en `DEV`, prefijo `al_*`) como unidad de entrega actual; sin renombrar a `CaseFlow_Core`. Véase [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) (`KB-Q04`).
 
 <a id="kb-c09"></a>
 
