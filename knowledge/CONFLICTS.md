@@ -94,11 +94,11 @@ Aplicación local (2026-12-25): [UX EPIC 01](../docs/sdd/epic-01/evidences/EPIC-
 
 ## KB-C12 — Código de Custom APIs en DEV (`apps/plugins/`) frente a `caseflow-plugins` (`CF-D1-002`)
 
-Fuentes: [CF-D1-002](../docs/sdd/epic-04/specs/CF-D1-002-caseflow-plugins-unification.md) (repo hermano canónico `caseflow-plugins`, Fase A offline con `TransitionRequestStatus.cs` y `ValidateRequest.cs` propios, Fase B pendiente de `.snk`) y [apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (código **desplegado en DEV** el 25 y 26-12-2026: `AssignCaseWork.cs` modificado, `TransitionRequestStatus.cs`, `SubmitWorkReport.cs`, firmado con la `.snk` original).
+Fuentes: [CF-D1-002](../docs/sdd/epic-04/specs/CF-D1-002-caseflow-plugins-unification.md) (repo hermano canónico `caseflow-plugins`, Fase A offline con `TransitionRequestStatus.cs` y `ValidateRequest.cs` propios, Fase B pendiente de `.snk`) y `apps/plugins/CaseFlow.Plugins` (retirado en `CF-FIX-04` Fase B tras unificación).
 
-Diferencias: hay dos implementaciones de `TransitionRequestStatus`; la de DEV agrega la entrada opcional `WorkItemId` al contrato `G0-04` (cambio aditivo) y cambió el bloqueo y `ActorChannel` de `AssignCaseWork` (ver [US-04.3 §5](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)). Una Fase B que suba la DLL de `caseflow-plugins` sin estos cambios **rompe** la Canvas App (`WorkItemId`) y `al_SubmitWorkReport` (tipo ausente).
+Diferencias: coexistieron dos implementaciones de `TransitionRequestStatus`; la de DEV agregó la entrada opcional `WorkItemId` al contrato `G0-04` (cambio aditivo) y cambió el bloqueo y `ActorChannel` de `AssignCaseWork` (ver [US-04.3 §5](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)).
 
-Sin resolver. Propuesta: tomar `apps/plugins/` como punto de partida de la Fase B (o portar sus cambios a `caseflow-plugins`) y validar el contrato `WorkItemId` con Kevin. Hasta entonces, `apps/plugins/` describe lo que corre en DEV.
+**Resuelto (`2026-12-27`, `CF-FIX-04` Fase B):** todo el código de DEV (`WorkItemId`, `ActorChannel` nullable, `al_SubmitWorkReport`) fue unificado en el repo hermano canónico `caseflow-plugins` junto con las correcciones `F-01`..`F-12` y el reconocimiento de `Portal Application User`, firmado con la `.snk` original (`PublicKeyToken=7721c60528b681d1`), desplegado *in-place* en `DEV` y verificado **`28/28` PASS** en modo no-admin (`TEST-LAW-07`). `apps/plugins/` fue retirado; ver [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md).
 
 ## Duplicación resuelta en navegación
 

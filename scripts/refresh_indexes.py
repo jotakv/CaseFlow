@@ -133,21 +133,21 @@ def traceability():
             evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md) · [Actualización portal](../docs/sdd/epic-03/evidences/US-03.2-03.3-portal-update-evidence.md)"
             state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); canal de origen, inglés y UX parcheados sobre el build (25/26-12-2026); envío Submitted bloqueado por KB-Q07"
         elif sid == "US-04.1":
-            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`TransitionRequestStatus.cs`, desplegado) · repo hermano `caseflow-plugins` (Fase A, KB-C12)"
-            evidence = "[Evidencia US-04.1](../docs/sdd/epic-04/evidences/US-04.1-evidence.md)"
-            state = "Desplegado/probado en DEV: transiciones directas 19/19 + `WorkItemId` 4/4 PASS, E2E manual CF-001054; compuestas pendientes; reconciliar con `caseflow-plugins` (KB-C12)"
+            artifact = "repo hermano `caseflow-plugins` (`TransitionRequestStatus.cs`, `net462`)"
+            evidence = "[Evidencia US-04.1](../docs/sdd/epic-04/evidences/US-04.1-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
+            state = "Desplegado y verificado en DEV (`CF-FIX-04` Fase B: 28/28 PASS no-admin `TEST-LAW-07`, `F-02`/`F-04`/`F-11`, `KB-C12` resuelto); transiciones compuestas pendientes"
         elif sid == "US-04.4":
-            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`SubmitWorkReport.cs`)"
-            evidence = "[Evidencia US-04.4](../docs/sdd/epic-04/evidences/US-04.4-evidence.md)"
-            state = "Parcial: `al_SubmitWorkReport` desplegado/probado en DEV (12/12 PASS, E2E CF-001054); `al_ReviewWorkReport` y protección T03 pendientes"
+            artifact = "repo hermano `caseflow-plugins` (`SubmitWorkReport.cs`, `net462`)"
+            evidence = "[Evidencia US-04.4](../docs/sdd/epic-04/evidences/US-04.4-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
+            state = "Parcial: `al_SubmitWorkReport` verificado en DEV no-admin (`CF-FIX-04` Fase B: `F-01`/`F-09`/`F-10` PASS); `al_ReviewWorkReport` pendiente"
         elif sid in {"US-04.2", "US-04.6"}:
-            artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`)"
-            evidence = "149/149 xUnit PASS (offline); pendiente `CaseFlow.Plugins.snk` y Fase B en DEV"
-            state = "Fase A unificada y verificada offline (`CF-D1-002`); adaptadores IPlugin listos; pendiente firma `.snk` y despliegue DEV"
+            artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`, `ValidateRequest.cs`)"
+            evidence = "[Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
+            state = "Desplegado y verificado en DEV (`CF-FIX-04` Fase B: 198/198 Domain + 40/40 AdapterTests PASS offline, 28/28 PASS no-admin en DEV, `al_sh_opkey_unique` Active, `al_sourcechannel = 120910000` sellado server-side)"
         elif sid == "US-04.3":
-            artifact = "[apps/plugins/CaseFlow.Plugins](../apps/plugins/CaseFlow.Plugins/README.md) (`AssignCaseWork.cs`, desplegado) · repo hermano `caseflow-plugins` (copia verbatim)"
-            evidence = "[Evidencia US-04.3](../docs/sdd/epic-04/evidences/US-04.3-evidence.md)"
-            state = "Desplegado/probado en DEV (sin `ExecutePrivilegeName`); código DEV preservado verbatim en `caseflow-plugins` (`CF-D1-002`)"
+            artifact = "repo hermano `caseflow-plugins` (`AssignCaseWork.cs`, `net462`)"
+            evidence = "[Evidencia US-04.3](../docs/sdd/epic-04/evidences/US-04.3-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
+            state = "Desplegado y verificado en DEV (`CF-FIX-04` Fase B: `F-05`/`F-06`/`F-07` PASS no-admin; `ExecutePrivilegeName` `G-15` abierto)"
         elif epic_num == "05" and path.exists():
             contract = "[caseflow-epic05.yaml](../contracts/power-automate/caseflow-epic05.yaml)"
             drift = "[Reconciliación G-03](../docs/sdd/epic-05/evidences/G-03-drift-reconciliation.md)"
