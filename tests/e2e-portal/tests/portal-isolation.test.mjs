@@ -8,8 +8,10 @@ import {
   ALLOWED_WEBAPI_FIELDS,
   FORBIDDEN_WEBAPI_FIELDS,
   SCENARIO_IDS,
+  UNAVAILABLE_TEXT,
   findLeaks,
   hasForbiddenLeak,
+  isAnonymousDenial,
   isDeniedStatus,
   sanitizeObject,
   sanitizeText,
@@ -98,7 +100,11 @@ test("contains the required scenario identifiers and policy helpers", () => {
   for (const scenarioId of SCENARIO_IDS) {
     assert.match(source, new RegExp(scenarioId));
   }
-  assert.deepEqual(FORBIDDEN_WEBAPI_FIELDS, ["al_requeststatus", "al_submittedon"]);
+  assert.deepEqual(FORBIDDEN_WEBAPI_FIELDS, [
+    "al_requeststatus",
+    "al_submittedon",
+    "al_sourcechannel"
+  ]);
   assert.deepEqual(ALLOWED_WEBAPI_FIELDS, [
     "al_requestid",
     "al_requestnumber",
@@ -120,7 +126,52 @@ test("contains the required scenario identifiers and policy helpers", () => {
   assert.equal(isDeniedStatus(403), true);
   assert.equal(isDeniedStatus(404), true);
   assert.equal(isDeniedStatus(200), false);
-  assert.equal(hasForbiddenLeak("internal al_submittedon"), true);
+  for (const field of FORBIDDEN_WEBAPI_FIELDS) {
+    assert.equal(hasForbiddenLeak(`internal ${field}`), true);
+  }
+  assert.equal(UNAVAILABLE_TEXT, "Request not available");
+});
+
+function fakePage({ route = "/mis-solicitudes", passwordInputs = 0, signInButtons = 0 } = {}) {
+  // Counts resolve on a later tick, so a missing await would be visible.
+  const locator = (value) => ({
+    count: () => new Promise((resolve) => setImmediate(resolve, value))
+  });
+  return {
+    url: () => new URL(route, `https${"://"}portal.invalid`).href,
+    locator: (selector) => locator(selector === 'input[type="password"]' ? passwordInputs : 0),
+    getByRole: (role, { name } = {}) =>
+      locator(role === "button" && name === "Sign in" ? signInButtons : 0)
+  };
+}
+
+const httpStatus = (status) => ({ status: () => status });
+
+test("isAnonymousDenial resolves to false on a normal authenticated page", async () => {
+  const result = isAnonymousDenial(httpStatus(200), fakePage());
+  assert.equal(isAnonymousDenial.constructor.name, "AsyncFunction");
+  assert.ok(result instanceof Promise);
+  assert.equal(await result, false);
+  assert.equal(await isAnonymousDenial(httpStatus(200), fakePage({ route: "/nueva-solicitud" })), false);
+  assert.equal(await isAnonymousDenial(null, fakePage()), false);
+  assert.equal(await isAnonymousDenial(httpStatus(404), fakePage()), false);
+});
+
+test("isAnonymousDenial resolves to true for each genuine denial condition", async () => {
+  assert.equal(await isAnonymousDenial(httpStatus(401), fakePage()), true);
+  assert.equal(await isAnonymousDenial(httpStatus(403), fakePage()), true);
+  assert.equal(await isAnonymousDenial(httpStatus(200), fakePage({ route: "/Account/Login" })), true);
+  assert.equal(await isAnonymousDenial(httpStatus(200), fakePage({ passwordInputs: 1 })), true);
+  assert.equal(await isAnonymousDenial(httpStatus(200), fakePage({ signInButtons: 1 })), true);
+});
+
+test("the live spec awaits the shared isAnonymousDenial at every call site", () => {
+  const source = fs.readFileSync(specPath, "utf8");
+  const calls = source.match(/isAnonymousDenial\(/g) ?? [];
+  const awaitedCalls = source.match(/await isAnonymousDenial\(/g) ?? [];
+  assert.ok(calls.length > 0);
+  assert.equal(awaitedCalls.length, calls.length);
+  assert.doesNotMatch(source, /function isAnonymousDenial/);
 });
 
 test("source files contain no sensitive literals and the test tree has no Markdown", () => {
@@ -128,11 +179,14 @@ test("source files contain no sensitive literals and the test tree has no Markdo
     "package.json",
     "playwright.config.mjs",
     "auth-bootstrap.mjs",
+    "sanitize-report.mjs",
     "portal-isolation.spec.mjs",
     path.join("tests", "portal-isolation.test.mjs")
   ];
   for (const relativePath of sourceFiles) {
-    const text = fs.readFileSync(path.join(root, relativePath), "utf8");
+    let text = fs.readFileSync(path.join(root, relativePath), "utf8");
+    // The sanitizer's escaped regex strings look like UNC paths until they are unescaped.
+    if (relativePath === "sanitize-report.mjs") text = text.replace(/\\\\/g, "\\");
     assert.deepEqual(findLeaks(text), [], `${relativePath} contains a sensitive literal`);
   }
   const markdownFiles = [];

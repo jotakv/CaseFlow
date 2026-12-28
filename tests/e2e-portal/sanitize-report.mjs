@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 
 export const FORBIDDEN_WEBAPI_FIELDS = Object.freeze([
   "al_requeststatus",
-  "al_submittedon"
+  "al_submittedon",
+  "al_sourcechannel"
 ]);
 
 export const ALLOWED_WEBAPI_FIELDS = Object.freeze([
@@ -18,7 +19,7 @@ export const ALLOWED_WEBAPI_FIELDS = Object.freeze([
   "al_laststatuschangedon"
 ]);
 
-export const UNAVAILABLE_TEXT = "Solicitud no disponible";
+export const UNAVAILABLE_TEXT = "Request not available";
 export const SCENARIO_IDS = Object.freeze(
   Array.from({ length: 9 }, (_, index) => `TC-${String(index + 1).padStart(2, "0")}`)
 );
@@ -116,6 +117,17 @@ export function validateDraftPayload(payload) {
 
 export function isDeniedStatus(status) {
   return [401, 403, 404].includes(status);
+}
+
+// The portal answers protected routes with HTTP 200 and renders a sign-in button, so the
+// status and URL alone are not enough. A 404 is a broken route here, not a denial.
+export async function isAnonymousDenial(response, page) {
+  if ([401, 403].includes(response?.status())) return true;
+  const currentPath = new URL(page.url()).pathname;
+  if (/(?:login|signin|sign-in|accessdenied)/i.test(currentPath)) return true;
+  const passwordInputs = await page.locator('input[type="password"]').count();
+  const signInButtons = await page.getByRole("button", { name: "Sign in", exact: true }).count();
+  return passwordInputs > 0 || signInButtons > 0;
 }
 
 export function hasForbiddenLeak(value) {

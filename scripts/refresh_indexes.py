@@ -128,10 +128,9 @@ def traceability():
             evidence = "[Auditoría G-13](../docs/sdd/epic-02/evidences/G-13-canvas-audit.md) · [Evidencia US-02.4](../docs/sdd/epic-02/evidences/US-02.4-evidence.md)"
             state = "Envío online vía `al_SubmitWorkReport` y Start vía `al_TransitionRequestStatus` publicados en DEV y probados E2E (CF-001054); offline y bloqueo servidor (US-04.2) pendientes"
         elif sid in {"US-03.2", "US-03.3"}:
-            artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml)"
-            artifact += " · [apps/power-pages](../apps/power-pages/README.md)"
-            evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md) · [Actualización portal](../docs/sdd/epic-03/evidences/US-03.2-03.3-portal-update-evidence.md)"
-            state = "Demo 1 verificado en DEV (CF-DEMO-001, caseflow3-portal@57f2892; A1/A2/B1/B2 PASS, assets HTTP 200); canal de origen, inglés y UX parcheados sobre el build (25/26-12-2026); envío Submitted bloqueado por KB-Q07"
+            artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml) · repo hermano `caseflow3-portal` · `tests/e2e-portal/`"
+            evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md) · [Evidencia CF-FIX-03](../docs/sdd/epic-03/evidences/CF-FIX-03-evidence.md)"
+            state = "`CF-FIX-03` Fase A+B completadas en DEV (`2026-12-28`): EN/UX nativos en `caseflow3-portal` (100% paridad María), `al_sourcechannel` retirado de `Webapi/al_request/fields` y sellado server-side (`ValidateRequest`), `apps/power-pages/` retirado; `TC-01..TC-09` live (`NOT_EXECUTED`) y envío ciudadano (`KB-Q07`, Wave 2A) pendientes"
         elif sid == "US-04.1":
             artifact = "repo hermano `caseflow-plugins` (`TransitionRequestStatus.cs`, `net462`)"
             evidence = "[Evidencia US-04.1](../docs/sdd/epic-04/evidences/US-04.1-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"

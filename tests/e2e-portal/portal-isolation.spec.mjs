@@ -7,6 +7,7 @@ import {
   SCENARIO_IDS,
   UNAVAILABLE_TEXT,
   hasForbiddenLeak,
+  isAnonymousDenial,
   isDeniedStatus,
   validateDraftPayload
 } from "./sanitize-report.mjs";
@@ -17,6 +18,13 @@ const baseUrl = portalUrlValue ? new URL(portalUrlValue) : null;
 const createdMarker = `CaseFlow portal test ${Date.now()}`;
 let createdRequestId;
 let createdRequestName;
+
+// Well-formed values, so a rejection comes from the field policy and not from a type error.
+const forgedValues = {
+  al_requeststatus: 120910001,
+  al_submittedon: "2026-01-01T00:00:00Z",
+  al_sourcechannel: 120910001
+};
 
 function authState(persona) {
   return authDirValue
@@ -45,14 +53,6 @@ function requireRuntime(testCase, { personas = [], env = [] } = {}) {
 
 function portalPath(route) {
   return new URL(route, baseUrl).href;
-}
-
-function isAnonymousDenial(response, page) {
-  const currentPath = new URL(page.url()).pathname.toLowerCase();
-  return isDeniedStatus(response?.status()) ||
-    /(?:login|signin|sign-in|accessdenied)/i.test(currentPath) ||
-    page.locator('input[type="password"]').count().then((count) => count > 0) ||
-    page.getByText(UNAVAILABLE_TEXT, { exact: true }).count().then((count) => count > 0);
 }
 
 async function authenticatedPage(browser, persona, startRoute = "/mis-solicitudes") {
@@ -128,7 +128,8 @@ test.describe("Power Pages applicant isolation", () => {
     try {
       for (const route of ["/nueva-solicitud", "/mis-solicitudes"]) {
         const response = await page.goto(portalPath(route));
-        expect(await isAnonymousDenial(response, page)).toBe(true);
+        // Poll because the SPA may render its sign-in button after the load event.
+        await expect.poll(async () => await isAnonymousDenial(response, page)).toBe(true);
       }
     } finally {
       await context.close();
@@ -154,6 +155,10 @@ test.describe("Power Pages applicant isolation", () => {
     };
     try {
       expect(validateDraftPayload(payload)).toBe(true);
+      const sentFields = Object.keys(payload).map((field) => field.split("@")[0]);
+      for (const forbiddenField of ["al_sourcechannel", "al_requeststatus", "al_submittedon"]) {
+        expect(sentFields).not.toContain(forbiddenField);
+      }
       expect(Object.keys(payload).every((field) => ALLOWED_WEBAPI_FIELDS.some(
         (allowedField) => field === allowedField || field === `${allowedField}@odata.bind`
       ))).toBe(true);
@@ -168,7 +173,7 @@ test.describe("Power Pages applicant isolation", () => {
     }
   });
 
-  test("TC-04: Citizen A cannot forge a submitted status or submission date", async ({ browser }, testInfo) => {
+  test("TC-04: Citizen A cannot forge the status, submission date or source channel", async ({ browser }, testInfo) => {
     requireRuntime(testInfo, {
       personas: ["CITIZEN_A"],
       env: ["CASEFLOW_PORTAL_REQUEST_TYPE_ID"]
@@ -179,7 +184,7 @@ test.describe("Power Pages applicant isolation", () => {
         const forgedPayload = {
           al_name: `${createdMarker} forgery`,
           "al_requesttypeid@odata.bind": requestTypeBinding(),
-          [forbiddenField]: forbiddenField === "al_requeststatus" ? 120910001 : "forged"
+          [forbiddenField]: forgedValues[forbiddenField]
         };
         expect(validateDraftPayload(forgedPayload)).toBe(false);
         const response = await postRequest(context, page, forgedPayload);
@@ -303,7 +308,7 @@ test.describe("Power Pages applicant isolation", () => {
       const bodyText = await page.locator("body").innerText();
       cleanPageText(bodyText);
       if (records.length === 0) {
-        expect(bodyText).toMatch(/no hay solicitudes|sin solicitudes|no se encontraron solicitudes|aún no tienes solicitudes/i);
+        expect(bodyText).toMatch(/you don['’]t have any requests yet|there are no requests|no requests/i);
       } else {
         expect(bodyText).not.toContain(UNAVAILABLE_TEXT);
       }
