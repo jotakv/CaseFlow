@@ -112,6 +112,30 @@ Diferencias: coexistieron dos implementaciones de `TransitionRequestStatus`; la 
 
 **Resuelto (`2026-12-27`, `CF-FIX-04` Fase B):** todo el código de DEV (`WorkItemId`, `ActorChannel` nullable, `al_SubmitWorkReport`) fue unificado en el repo hermano canónico `caseflow-plugins` junto con las correcciones `F-01`..`F-12` y el reconocimiento de `Portal Application User`, firmado con la `.snk` original (`PublicKeyToken=7721c60528b681d1`), desplegado *in-place* en `DEV` y verificado **`28/28` PASS** en modo no-admin (`TEST-LAW-07`). `apps/plugins/` fue retirado; ver [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md).
 
+<a id="kb-c13"></a>
+
+## KB-C13 — `US-03.5` §3.3 (`Webapi/al_resolution/enabled = false`) frente a React SPA (`enabled = true`)
+
+Fuentes: [US-03.5-spec.md](../docs/sdd/epic-03/specs/US-03.5-spec.md), sección 3.3 (recomienda `Webapi/al_resolution/enabled = false` asumiendo Liquid/FetchXML para evitar lectura de borradores `al_ispublished = false`) frente a `caseflow3-portal` (SPA React `code-site`, entrega `29-12-2026`: `Webapi/al_resolution/enabled = true` con allowlist de 12 columnas públicas, Table Permission `Parent` de solo lectura y filtro cliente `al_iscurrent eq true and al_ispublished eq true`).
+
+**Decisión (`2026-12-29`, MVP):** **aceptado para MVP** con control mecánico obligatorio en Gate `G-06` ([portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml)): allowlist exacta de 12 columnas públicas, prohibición explícita de `al_internalnotes`, `al_reason`, `al_decidedbyuserid`, `al_supersedesresolutionid`, `createdby` y `modifiedby`, y validación de `scope: 756150003` (`Parent` sobre `CF-Applicant-Own-Requests`). Riesgo actual acotado porque `al_PublishResolution` solo crea resoluciones `al_ispublished = true, al_iscurrent = true` y `ValidateResolution` bloquea escrituras directas. **Fase 2 obligatoria:** implementar guardia server-side `RetrieveMultiple` y Column Security Profile sobre `al_internalnotes` antes de habilitar borradores o rectificaciones.
+
+<a id="kb-c14"></a>
+
+## KB-C14 — `US-04.2` / `RN-23` frente a exención de `Delete` y `Approve`/`Review` para `System Administrator`
+
+Fuentes: [US-04.2-spec.md](../docs/sdd/epic-04/specs/US-04.2-spec.md) (`RN-23`: prohibición de borrado físico en registros históricos) y [US-04.5-spec.md](../docs/sdd/epic-04/specs/US-04.5-spec.md) (solo `CaseFlow - Approver`) frente a los plugins de `caseflow-plugins` (entrega `29-12-2026`: permiten `Delete` al rol `System Administrator` en las 6 tablas validadas para limpieza de datos sintéticos, manteniendo `Restrict`, y le permiten invocar `al_ReviewWorkReport`/`al_PublishResolution` respetando siempre `RN-21`/`DP-05`).
+
+**Decisión (`2026-12-29`):** **aceptado únicamente para higiene de datos de prueba y operación en `DEV`**. Debe revisarse y restringirse antes de promoción a `PROD` (junto con la inmutabilidad pendiente de `al_statushistory`, `US-04.2`/`US-04.6`, en `US-07.1`).
+
+<a id="kb-c15"></a>
+
+## KB-C15 — `G-06`: `al_requeststatus` y `al_submittedon` en `Webapi/al_request/fields`
+
+Fuentes: [portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml) (prohíbe `al_requeststatus` y `al_submittedon` hasta que `US-04.1`/`US-04.2` bloqueen falsificación, `CF-001018`) frente al estado real de `DEV` (`ValidateRequest` activo y bloqueando escrituras directas desde `2026-12-27`, mientras el portal sigue mostrando `"In progress"` para solicitudes en curso).
+
+**Decisión (`2026-12-29`):** **mantener la prohibición en `G-06` durante esta integración** para evitar un re-upload adicional del portal en `DEV`. Programar su habilitación en solo lectura junto con `KB-Q07` (envío ciudadano desde portal) en el siguiente release de `caseflow3-portal`, acompañada de prueba negativa de regresión `CF-001018` contra `ValidateRequest`. Véase `KB-Q10` en [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
 ## Duplicación resuelta en navegación
 
 El cuerpo del README inicial coincidía con la especificación v2; ProductBacklog coincidía con el backlog de docs normalizando finales de línea. Ahora son entradas de navegación a esas fuentes. La copia de spec en [informes EPIC 01](../docs/sdd/epic-01/reports/CaseFlow_Especificacion_Funcional_y_Arquitectura_Final_v2.md) es idéntica por SHA-256 y se conserva como copia histórica, fuera de la autoridad canónica. La [baseline](audit/source-baseline.json) permite comprobar la conservación.

@@ -467,6 +467,13 @@ tables:
       - name: iscurrent
         displayName: Is Current
         type: Boolean
+      - name: ispublished
+        displayName: Is Published
+        type: Boolean
+      - name: publishedon
+        displayName: Published On
+        type: DateTime
+        format: DateAndTime
 
   # 6.8 Status History
   - name: statushistory

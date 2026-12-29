@@ -115,10 +115,14 @@ def traceability():
                 artifact += " · [caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js)"
                 evidence += " · [Comandos MDA en DEV](../docs/sdd/epic-01/evidences/US-01.2-01.3-01.5-mda-commands-evidence.md)"
                 state += "; comandos `caseflow_commands.js` desplegados en DEV (1.0.0.13–1.0.0.18) y probados E2E manual CF-001054"
+        elif sid == "US-01.4":
+            artifact = "[caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js) · [caseflow_decision.html](../apps/mda-webresources/al_/dialogs/caseflow_decision.html)"
+            evidence = "[Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "Botones Accept Report / Return for Correction y diálogo modal publicados en DEV (`dfef99c`); prueba simulada PASS; falta prueba manual en app real con segundo usuario"
         elif sid == "US-01.5":
-            artifact = "[caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js)"
-            evidence = "[Comandos MDA en DEV](../docs/sdd/epic-01/evidences/US-01.2-01.3-01.5-mda-commands-evidence.md)"
-            state = "Parcial: Move to Final Decision y Close Request desplegados en DEV, probados por script; aprobar/rechazar pendiente de US-04.5"
+            artifact = "[caseflow_commands.js](../apps/mda-webresources/al_/scripts/caseflow_commands.js) · [caseflow_decision.html](../apps/mda-webresources/al_/dialogs/caseflow_decision.html)"
+            evidence = "[Comandos MDA en DEV](../docs/sdd/epic-01/evidences/US-01.2-01.3-01.5-mda-commands-evidence.md) · [Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "Botones Approve / Reject / Move to Final Decision / Close Request y diálogo modal publicados en DEV (`dfef99c`); prueba simulada PASS; falta prueba manual en app real con segundo usuario"
         elif sid == "US-02.2":
             artifact = "apps/canvas/ (unpack `al_caseflow_e9295`, `scrMyTasks`)"
             evidence = "[Evidencia US-02.2](../docs/sdd/epic-02/evidences/US-02.2-evidence.md)"
@@ -130,19 +134,27 @@ def traceability():
         elif sid in {"US-03.2", "US-03.3"}:
             artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml) · repo hermano `caseflow3-portal` · `tests/e2e-portal/`"
             evidence = "[Evidencia Demo 1](../docs/sdd/epic-03/evidences/US-03.2-03.3-demo-evidence.md) · [Evidencia CF-FIX-03](../docs/sdd/epic-03/evidences/CF-FIX-03-evidence.md)"
-            state = "`CF-FIX-03` Fase A+B completadas en DEV (`2026-12-28`): EN/UX nativos en `caseflow3-portal` (100% paridad María), `al_sourcechannel` retirado de `Webapi/al_request/fields` y sellado server-side (`ValidateRequest`), `apps/power-pages/` retirado; `TC-01..TC-09` live (`NOT_EXECUTED`) y envío ciudadano (`KB-Q07`, Wave 2A) pendientes"
+            state = "`CF-FIX-03` Fase A+B completadas en DEV (`2026-12-28`): EN/UX nativos en `caseflow3-portal` (100% paridad María), `al_sourcechannel` retirado de `Webapi/al_request/fields` y sellado server-side (`ValidateRequest`), `apps/power-pages/` retirado; `TC-01..TC-09` live (`NOT_EXECUTED`), `al_requeststatus`/`al_submittedon` (`KB-C15`/`KB-Q10`) y envío ciudadano (`KB-Q07`, Wave 2A) pendientes"
+        elif sid == "US-03.5":
+            artifact = "[portal-security-policy.yaml](../contracts/power-pages/portal-security-policy.yaml) · repo hermano `caseflow3-portal` (`MyDecisions.tsx`, `ResolutionDetails.tsx`, `resolutionService.ts`)"
+            evidence = "[Evidencia US-03.5](../docs/sdd/epic-03/evidences/US-03.5-evidence.md) · [Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "Verificado read-only en DEV (`2026-12-29`): paridad binaria Dataverse `exact_sha256=True`, `Webapi/al_resolution/*` + `CF - Applicant - Own Resolutions` (`Parent` solo lectura) activos, `T-NEG-01` `PASS` (`KB-C13`/`KB-Q09`); pendientes huérfanos en Power Pages Management (`9` desde `29-12-2026`, `545` totales) y pruebas interactivas autenticadas `CA-02`/`T-SEC-01`/assets HTTP `200`"
         elif sid == "US-04.1":
             artifact = "repo hermano `caseflow-plugins` (`TransitionRequestStatus.cs`, `net462`)"
             evidence = "[Evidencia US-04.1](../docs/sdd/epic-04/evidences/US-04.1-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
             state = "Desplegado y verificado en DEV (`CF-FIX-04` Fase B: 28/28 PASS no-admin `TEST-LAW-07`, `F-02`/`F-04`/`F-11`, `KB-C12` resuelto); transiciones compuestas pendientes"
         elif sid == "US-04.4":
-            artifact = "repo hermano `caseflow-plugins` (`SubmitWorkReport.cs`, `net462`)"
-            evidence = "[Evidencia US-04.4](../docs/sdd/epic-04/evidences/US-04.4-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
-            state = "Parcial: `al_SubmitWorkReport` verificado en DEV no-admin (`CF-FIX-04` Fase B: `F-01`/`F-09`/`F-10` PASS); `al_ReviewWorkReport` pendiente"
+            artifact = "repo hermano `caseflow-plugins` (`SubmitWorkReport.cs`, `ReviewWorkReport.cs`, `net462`)"
+            evidence = "[Evidencia US-04.4](../docs/sdd/epic-04/evidences/US-04.4-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md) · [Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "`al_SubmitWorkReport` y `al_ReviewWorkReport` (Gate 1 aprobado `2026-12-29`, `US-04.4-G1`) integrados (327/327 Domain + 76/76 Adapter PASS offline) y verificados read-only en DEV (`0 DRIFT`); regresión funcional multi-rol Rung 4 pendiente"
+        elif sid == "US-04.5":
+            artifact = "repo hermano `caseflow-plugins` (`PublishResolution.cs`, `ResolutionRules.cs`, `net462`) · [caseflow.yaml](../contracts/dataverse/caseflow.yaml) (`G0-03`)"
+            evidence = "[Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "`al_PublishResolution` integrado (327/327 Domain + 76/76 Adapter PASS offline) y verificado read-only en DEV (`0 DRIFT`, `G0-03` sincronizado en `caseflow.yaml`); rectificación no habilitada; cierre manual confirmado (`KB-Q08`); regresión multi-rol pendiente"
         elif sid in {"US-04.2", "US-04.6"}:
-            artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`, `ValidateRequest.cs`)"
-            evidence = "[Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
-            state = "Desplegado y verificado en DEV (`CF-FIX-04` Fase B: 198/198 Domain + 40/40 AdapterTests PASS offline, 28/28 PASS no-admin en DEV, `al_sh_opkey_unique` Active, `al_sourcechannel = 120910000` sellado server-side)"
+            artifact = "repo hermano `caseflow-plugins` (`net462;net10.0` + DLL clásica `net462`, `ValidateRequest.cs`, `TableValidations.cs`)"
+            evidence = "[Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md) · [Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+            state = "6 validadores integrados (327/327 Domain + 76/76 Adapter PASS offline) y **`18/18` pasos Fase 1+2 verificados read-only `ACTIVE OK (0 DRIFT)` en DEV (`2026-12-29`)** (`KB-C14` exención `System Administrator` solo DEV); pendiente inmutabilidad de `al_statushistory`"
         elif sid == "US-04.3":
             artifact = "repo hermano `caseflow-plugins` (`AssignCaseWork.cs`, `net462`)"
             evidence = "[Evidencia US-04.3](../docs/sdd/epic-04/evidences/US-04.3-evidence.md) · [Evidencia CF-FIX-04](../docs/sdd/epic-04/evidences/CF-FIX-04-evidence.md)"
@@ -154,6 +166,9 @@ def traceability():
             if sid == "US-05.2":
                 evidence = f"[Evidencia reportada](../docs/sdd/epic-05/evidences/US-05.2-evidence.md) · {drift}"
                 state = "To Do vs activado/probado reportado; drift DEV 1.0.0.12 exportado y saneado; KB-C03"
+            elif sid == "US-05.4":
+                evidence = f"{drift} · [Evidencia US-04.4/04.5](../docs/sdd/epic-04/evidences/US-04.4-04.5-review-resolution-evidence.md)"
+                state = "Reportado activado en DEV (`2026-12-29`) con `al_PortalBaseUrl` actualizado (`CF-001065` registro `RESOLVED` creado, fallo esperado sin correo); conciliación de drift pendiente antes de apply"
             elif sid == "US-05.5":
                 evidence = drift
                 state = "LAW-05 remediado en DEV (CF-LAW05-001): defaultValue vacío, 8/8 flujos saneados (exit 0); conciliación global pendiente antes de apply"

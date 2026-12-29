@@ -8,8 +8,9 @@ site_name: CaseFlow 3
 webapi_policies:
   - entity: al_request
     site_setting_name: Webapi/al_request/fields
-    # al_requeststatus and al_submittedon are forbidden in WebAPI fields until
-    # server-side validation plugins (US-04.1 / US-04.2) block status forgery (CF-001018).
+    # al_requeststatus and al_submittedon remain excluded in this sync to match DEV.
+    # ValidateRequest (US-04.2) is now active in DEV and blocks untrusted writes; lifting
+    # them read-safe is scheduled as a follow-up task with Kevin.
     # al_applicantcontactid is permitted ONLY because CF-Applicant-Own-Contact enforces
     # Self-scoped Append (scope 756150004), preventing any contact from binding another contact.
     forbidden_fields:
@@ -37,6 +38,33 @@ webapi_policies:
       - al_validto
       - al_sortorder
 
+  - entity: al_resolution
+    site_setting_name: Webapi/al_resolution/fields
+    # Accepted for MVP (2026-12-29, US-03.5): read-only via Parent Table Permission;
+    # al_PublishResolution only writes al_ispublished=true/al_iscurrent=true and ValidateResolution
+    # blocks direct writes. Phase 2 backlog: RetrieveMultiple server guard + Column Security Profile
+    # on al_internalnotes before enabling draft or rectified resolutions.
+    forbidden_fields:
+      - al_internalnotes
+      - al_reason
+      - al_decidedbyuserid
+      - al_supersedesresolutionid
+      - createdby
+      - modifiedby
+    allowed_fields:
+      - al_resolutionid
+      - al_requestid
+      - _al_requestid_value
+      - al_decision
+      - al_publicmessage
+      - al_decidedon
+      - al_publishedon
+      - al_effectivefrom
+      - al_effectiveto
+      - al_iscurrent
+      - al_ispublished
+      - statecode
+
 table_permission_policies:
   - file: CF-Applicant-Own-Requests.tablepermission.yml
     entitylogicalname: al_request
@@ -61,4 +89,18 @@ table_permission_policies:
       write: false
       delete: false
       append: true
+      appendto: false
+
+  - file: CF-Applicant-Own-Resolutions.tablepermission.yml
+    entitylogicalname: al_resolution
+    web_role_name: CF External Applicant
+    required_scope: 756150003   # Parent scope (inherits Contact isolation from Own Requests)
+    required_parent_permission: CF-Applicant-Own-Requests.tablepermission.yml
+    required_parent_relationship: al_request_resolution
+    expected_privileges:
+      read: true
+      create: false
+      write: false
+      delete: false
+      append: false
       appendto: false
