@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CaseFlow</title>
+<!--
+  CaseFlow Back Office - review and resolution dialog (al_/dialogs/caseflow_decision.html).
+  Opened by al_/scripts/caseflow_commands.js with Xrm.Navigation.navigateTo (pageType webresource, target 2).
+  The data parameter is a JSON object:
+    { op: "review", workReportId, decision: 120910000 | 120910001, title }
+    { op: "resolution", requestId, decision: 120910000 | 120910001, rowVersion, title }
+  The page collects the texts and calls al_ReviewWorkReport or al_PublishResolution itself (an HTML web resource
+  cannot return a value to the caller). The caller refreshes the form when the dialog closes.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, sans-serif; font-size: 14px; color: #242424; background: #fff; }
+  main { padding: 20px 24px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; color: #616161; }
+  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  label .req { color: #c50f1f; margin-left: 2px; }
+  label .hint { font-weight: 400; color: #616161; margin-left: 6px; }
+  textarea, input[type=date] { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid #d1d1d1; border-bottom-color: #616161; border-radius: 4px; }
+  textarea { min-height: 72px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid #0f6cbd; outline-offset: -1px; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .count { font-size: 12px; color: #616161; text-align: right; }
+  .msg { margin-top: 16px; padding: 10px 12px; border-radius: 4px; display: none; white-space: pre-wrap; }
+  .msg.error { display: block; background: #fdf3f4; border: 1px solid #eeacb2; color: #751d1f; }
+  .msg.ok { display: block; background: #f1faf1; border: 1px solid #9fd89f; color: #0e700e; }
+  footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  button { font: inherit; font-weight: 600; padding: 6px 16px; border-radius: 4px; border: 1px solid #d1d1d1; background: #fff; cursor: pointer; min-width: 96px; }
+  button.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+  button.danger { background: #c50f1f; border-color: #c50f1f; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">CaseFlow</h1>
+  <p class="lead" id="lead"></p>
+  <form id="form" novalidate></form>
+  <div class="msg" id="msg" role="alert"></div>
+  <footer>
+    <button type="button" id="confirm" class="primary">Confirm</button>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var MAX = 4000;
+  var REVIEW_ACCEPT = 120910000, RESOLUTION_APPROVE = 120910000;
+
+  function param() {
+    var raw = new URLSearchParams(window.location.search).get("data") || "{}";
+    try { return JSON.parse(raw); } catch (e) { return {}; }
+  }
+  var cfg = param();
+  var form = document.getElementById("form");
+  var msg = document.getElementById("msg");
+  var confirmButton = document.getElementById("confirm");
+  var done = false;
+
+  function field(id, label, opts) {
+    opts = opts || {};
+    var wrap = document.createElement("div");
+    var l = document.createElement("label");
+    l.htmlFor = id;
+    l.textContent = label;
+    if (opts.required) { var r = document.createElement("span"); r.className = "req"; r.textContent = "*"; r.setAttribute("aria-hidden", "true"); l.appendChild(r); }
+    if (opts.hint) { var h = document.createElement("span"); h.className = "hint"; h.textContent = opts.hint; l.appendChild(h); }
+    wrap.appendChild(l);
+    var input;
+    if (opts.type === "date") {
+      input = document.createElement("input"); input.type = "date";
+    } else {
+      input = document.createElement("textarea"); input.maxLength = MAX;
+      var count = document.createElement("div"); count.className = "count"; count.textContent = "0 / " + MAX;
+      input.addEventListener("input", function () { count.textContent = input.value.length + " / " + MAX; });
+    }
+    input.id = id;
+    if (opts.required) input.setAttribute("aria-required", "true");
+    wrap.appendChild(input);
+    if (count) wrap.appendChild(count);
+    return wrap;
+  }
+
+  function value(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+
+  function setup() {
+    document.getElementById("title").textContent = cfg.title || "CaseFlow";
+    if (window.parent !== window) document.getElementById("title").style.display = "none"; // the dialog chrome shows it
+    if (cfg.op === "review") {
+      var accept = cfg.decision === REVIEW_ACCEPT;
+      document.getElementById("lead").textContent = accept
+        ? "The work report and its work item will be accepted. When all the technical work is accepted, the request moves to Pending Final Decision."
+        : "The work report stays as submitted, and the work item goes back to the technician for a new version.";
+      form.appendChild(field("comments", "Review comments", { required: true }));
+      if (!accept) form.appendChild(field("returnReason", "Return reason", { required: true, hint: "Shown to the technician" }));
+      confirmButton.textContent = accept ? "Accept report" : "Return report";
+      if (!accept) confirmButton.className = "danger";
+    } else if (cfg.op === "resolution") {
+      var approve = cfg.decision === RESOLUTION_APPROVE;
+      document.getElementById("lead").textContent = (approve ? "The request will be approved" : "The request will be rejected")
+        + " and the resolution will be published. The applicant is notified with the public message. This cannot be undone from here.";
+      form.appendChild(field("reason", "Decision reason", { required: true, hint: "Internal" }));
+      form.appendChild(field("publicMessage", "Public message", { required: true, hint: "Sent to the applicant" }));
+      form.appendChild(field("internalNotes", "Internal notes", { hint: "Optional" }));
+      var row = document.createElement("div"); row.className = "row";
+      row.appendChild(field("effectiveFrom", "Effective from", { type: "date", hint: "Optional" }));
+      row.appendChild(field("effectiveTo", "Effective to", { type: "date", hint: "Optional" }));
+      form.appendChild(row);
+      confirmButton.textContent = approve ? "Approve request" : "Reject request";
+      if (!approve) confirmButton.className = "danger";
+    } else {
+      show("error", "This dialog was opened without a valid operation.");
+      confirmButton.disabled = true;
+    }
+  }
+
+  function show(kind, text) { msg.className = "msg " + kind; msg.textContent = text; }
+
+  function validate() {
+    var missing = [];
+    Array.prototype.forEach.call(form.querySelectorAll("[aria-required=true]"), function (e) {
+      if (!e.value.trim()) missing.push(e.previousElementSibling.firstChild.textContent);
+    });
+    if (missing.length) return "Complete the required fields: " + missing.join(", ") + ".";
+    var from = value("effectiveFrom"), to = value("effectiveTo");
+    if (from && to && from > to) return "Effective from cannot be later than Effective to.";
+    return null;
+  }
+
+  /* Business errors come as CASEFLOW_<CATEGORY>: [CF_ERR_...:] message. */
+  function readable(text) {
+    var m = /CASEFLOW_[A-Z]+:\s*(?:CF_ERR_[A-Z_]+:\s*)?([^"]*)/.exec(text || "");
+    return m ? m[1] : (text || "The operation failed.");
+  }
+
+  function call(action, body) {
+    return fetch(window.location.origin + "/api/data/v9.2/" + action, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Accept": "application/json", "Content-Type": "application/json; charset=utf-8", "OData-Version": "4.0", "OData-MaxVersion": "4.0" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = {};
+        try { j = t ? JSON.parse(t) : {}; } catch (e) { j = {}; }
+        if (!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+        return j;
+      });
+    });
+  }
+
+  function request() {
+    if (cfg.op === "review") {
+      var body = {
+        WorkReportId: cfg.workReportId, ReviewDecision: cfg.decision, Comments: value("comments"),
+        OperationKey: "MDA|REVIEW|" + cfg.workReportId + "|" + cfg.decision,
+        CorrelationId: "MDA-REVIEW-" + Date.now()
+      };
+      if (value("returnReason")) body.ReturnReason = value("returnReason");
+      return call("al_ReviewWorkReport", body);
+    }
+    var res = {
+      RequestId: cfg.requestId, Decision: cfg.decision, Reason: value("reason"), PublicMessage: value("publicMessage"),
+      OperationKey: "MDA|RESOLVE|" + cfg.requestId + "|" + cfg.decision + "|" + (cfg.rowVersion || ""),
+      CorrelationId: "MDA-RESOLVE-" + Date.now()
+    };
+    if (value("internalNotes")) res.InternalNotes = value("internalNotes");
+    if (value("effectiveFrom")) res.EffectiveFrom = value("effectiveFrom");
+    if (value("effectiveTo")) res.EffectiveTo = value("effectiveTo");
+    return call("al_PublishResolution", res);
+  }
+
+  function finish(result) {
+    done = true;
+    Array.prototype.forEach.call(form.querySelectorAll("textarea, input"), function (e) { e.disabled = true; });
+    confirmButton.className = "primary";
+    confirmButton.textContent = "Close";
+    confirmButton.disabled = false;
+    var duplicate = result && result.WasDuplicate ? " It had already been recorded, so nothing changed." : "";
+    show("ok", (cfg.op === "review" ? "The review was recorded." : "The resolution was published.") + duplicate + " Close this dialog to refresh the record.");
+    try { sessionStorage.setItem("caseflow.dialog.done", "1"); } catch (e) { /* ignore */ }
+  }
+
+  function close() {
+    try { if (window.parent && window.parent.Xrm && window.parent.Xrm.Navigation) { window.parent.Xrm.Navigation.navigateBack(); return; } } catch (e) { /* ignore */ }
+    show("ok", "Use the close button of this dialog to return to the record.");
+  }
+
+  confirmButton.addEventListener("click", function () {
+    if (done) { close(); return; }
+    var problem = validate();
+    if (problem) { show("error", problem); return; }
+    confirmButton.disabled = true;
+    show("ok", "Processing...");
+    request().then(finish, function (e) {
+      confirmButton.disabled = false;
+      show("error", readable(e && e.message));
+    });
+  });
+
+  setup();
+}());
+</script>
+</body>
+</html>

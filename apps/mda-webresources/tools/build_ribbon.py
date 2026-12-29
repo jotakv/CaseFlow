@@ -6,7 +6,13 @@ BUTTONS = {
    ('StartReview', 'Start Review', 'Start the review (Assigned to Officer -> In Review). Assigned officer only.', 'startReview', 'canStartReview', 'startreview', 12),
    ('AssignOfficer', 'Assign Officer', 'Assign or reassign the officer through al_AssignCaseWork.', 'assignOfficer', 'canAssignOfficer', 'assignofficer', 13),
    ('MoveToFinalDecision', 'Move to Final Decision', 'Move the request to Pending Final Decision (from In Review).', 'moveToFinalDecision', 'canMoveToFinalDecision', 'finaldecision', 14),
-   ('Close', 'Close Request', 'Close the request (Approved or Rejected -> Closed).', 'close', 'canClose', 'closerequest', 15),
+   ('Approve', 'Approve', 'Approve the request and publish the resolution (Pending Final Decision -> Approved). Approver only.', 'approve', 'canDecide', 'approve', 15),
+   ('Reject', 'Reject', 'Reject the request and publish the resolution (Pending Final Decision -> Rejected). Approver only.', 'reject', 'canDecide', 'reject', 16),
+   ('Close', 'Close Request', 'Close the request (Approved or Rejected -> Closed).', 'close', 'canClose', 'closerequest', 17),
+ ],
+ 'al_workreport': [
+   ('AcceptReport', 'Accept Report', 'Accept this submitted work report. Reviewer or officer; not the report author.', 'acceptReport', 'canReview', 'acceptreport', 11),
+   ('ReturnReport', 'Return for Correction', 'Return this work report to the technician for a new version. Reviewer or officer; not the report author.', 'returnReport', 'canReview', 'returnreport', 12),
  ],
  'al_workitem': [
    ('AssignTechnician', 'Assign Technician', 'Assign or reassign the technician of this work item through al_AssignCaseWork.', 'assignTechnician', 'canAssignTechnician', 'assigntechnician', 11),
