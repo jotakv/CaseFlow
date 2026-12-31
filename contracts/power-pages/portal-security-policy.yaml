@@ -8,14 +8,16 @@ site_name: CaseFlow 3
 webapi_policies:
   - entity: al_request
     site_setting_name: Webapi/al_request/fields
-    # al_requeststatus and al_submittedon remain excluded in this sync to match DEV.
-    # ValidateRequest (US-04.2) is now active in DEV and blocks untrusted writes; lifting
-    # them read-safe is scheduled as a follow-up task with Kevin.
+    # KB-Q07 / KB-Q10 (2026-12-31): al_requeststatus and al_submittedon are readable so My requests shows
+    # real statuses. Writes stay server-controlled: ValidateRequest only accepts, from a Power Pages session,
+    # al_requeststatus = Submitted on the session contact's own valid Draft (contact taken from
+    # IPluginExecutionContext2.PortalsContactId, never from the payload) and sets al_submittedon itself.
+    # Any other portal update (status, dates, edits, reassignment) is rejected. al_sourcechannel stays out.
     # al_applicantcontactid is permitted ONLY because CF-Applicant-Own-Contact enforces
-    # Self-scoped Append (scope 756150004), preventing any contact from binding another contact.
+    # Self-scoped Append (scope 756150004), preventing any contact from binding another contact;
+    # ValidateRequest also rejects a portal create bound to another contact.
     forbidden_fields:
-      - al_requeststatus
-      - al_submittedon
+      - al_sourcechannel
     allowed_fields:
       - al_requestid
       - al_requestnumber
@@ -25,6 +27,8 @@ webapi_policies:
       - _al_requesttypeid_value
       - al_applicantcontactid
       - al_laststatuschangedon
+      - al_requeststatus
+      - al_submittedon
 
   - entity: al_requesttype
     site_setting_name: Webapi/al_requesttype/fields
@@ -71,10 +75,12 @@ table_permission_policies:
     web_role_name: CF External Applicant
     required_scope: 756150001   # Contact scope
     required_contact_relationship: al_contact_request_applicant
+    # write: true only for the citizen submit (KB-Q07); ValidateRequest restricts every portal update to
+    # Draft -> Submitted on the session contact's own request.
     expected_privileges:
       read: true
       create: true
-      write: false
+      write: true
       delete: false
       append: false
       appendto: true

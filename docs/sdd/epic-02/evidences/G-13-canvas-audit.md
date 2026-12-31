@@ -161,3 +161,50 @@ Source directory: [DataSources/](../../../../apps/canvas/DataSources/)
 
 - Static review only (Rung 0). No runtime calls against DEV Dataverse, no Power Apps Studio execution, and no direct inspection of `CaseFlow.Plugins` binary/source.
 - Line references correspond to `apps/canvas/Other/Src/*.pa.yaml` at the current unpacked snapshot. `apps/canvas/Src/*.fx.yaml` legacy mirror files were not used as primary source (`Other/Src/*.pa.yaml` is canonical per task scope).
+
+---
+
+## 8. Re-auditoría en DEV (2026-12-30)
+
+**Fuente revisada:** versión publicada de la Canvas App en DEV (última publicación 2026-12-26), idéntica a `apps/canvas/` en `main`. Solo lectura; sin cambios en la app.
+
+### 8.1 Estado de los hallazgos
+
+| Hallazgo | Estado | Detalle |
+|---|---|---|
+| `CF-G13-F01`, `F02` | **RESUELTO** | `btnTasksStart` y `btnRptStart` llaman a `al_TransitionRequestStatus` (`StartWork`) |
+| `CF-G13-F05`–`F08` | **RESUELTO** | `btnRptSubmit` hace una sola llamada a `al_SubmitWorkReport` (informe, versión anterior, tarea y expediente en una transacción) |
+| `CF-G13-F03`, `F04` | **ACEPTADO con riesgo residual bajo** | Quedan 4 `Patch(` en `frmWorkReport` (Save draft y paso 1 de Submit) que solo escriben el contenido del borrador. Los validadores `US-04.2` están activos y los protegen en servidor (§8.2) |
+| `CF-G13-F09` | **RESUELTO** | Los 5 campos del informe solo son editables con la tarea *In Progress* |
+| `CF-G13-F10` | **RESUELTO** | El mismo `locOpId` sirve al borrador y a `al_SubmitWorkReport`; se renueva solo tras un envío confirmado |
+
+**Recuento:** `Patch(` que escriben columnas de estado, auditoría o gobierno: **0** (antes 7).
+
+### 8.2 Pruebas de servidor en DEV (identidad Synth Technician)
+
+Rechazadas sin escribir datos (recuento de informes igual antes y después).
+
+| # | Caso | Respuesta | Resultado |
+|---|---|---|---|
+| C1 | Leer `al_resolution` | `403`, sin privilegio | **PASS** (`US-02.3/CA-02`) |
+| C2 | Leer `al_communicationlog` | `403`, sin privilegio | **PASS** (`US-02.3/CA-02`) |
+| C3 | Escribir `al_request` | `403`, sin privilegio | **PASS** (`US-02.3/T-NEG-01`) |
+| C4 | Crear un informe en *Submitted* | `CASEFLOW_AUTHORIZATION`: *A work report is created as Draft* | **PASS** (F04) |
+| C5 | Crear un borrador con otro autor | `CASEFLOW_AUTHORIZATION`: *The author of a work report is the user who creates it* | **PASS** (F04) |
+| C6 | Crear un borrador con `al_submittedon` | `CASEFLOW_AUTHORIZATION`: *al_submittedon is set by the server* | **PASS** (F04) |
+
+La inmutabilidad de informes enviados (F03) se probó en la batería negativa del mismo día: editar un informe *Accepted* o *Superseded* se rechaza (`N14`, `N15` en la evidencia de `US-01.4`/`US-01.5`).
+
+### 8.3 Riesgo residual (bajo)
+
+El número de versión de un borrador nuevo lo calcula el cliente (`Max(...) + 1`).
+- **Duplicados:** imposibles. La clave alternativa `al_wr_item_ver_key` (trabajo + versión) está activa y rechaza el segundo guardado concurrente; el usuario ve un error y reintenta.
+- **Saltos:** un cliente manipulado podría asignar una versión con salto (por ejemplo `9` en lugar de `3`). El servidor solo exige versión ≥ 1 y mayor que la del informe sustituido. Es cosmético: no da acceso ni altera estados.
+- **Mitigación posible (no planificada en Fase 1):** una Custom API de borradores que asigne la versión en servidor.
+
+### 8.4 Pendiente en `US-02.3`
+
+- **`CA-01`:** la tarjeta de contexto no muestra el estado del expediente.
+- **`CA-03`:** si `al_request` no carga, la tarjeta se oculta sin aviso; falta un aviso de datos no disponibles.
+
+Ambos son cambios de la Canvas App, sin autorizar todavía.

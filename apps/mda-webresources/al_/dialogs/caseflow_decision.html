@@ -187,8 +187,9 @@
   }
 
   function close() {
-    try { if (window.parent && window.parent.Xrm && window.parent.Xrm.Navigation) { window.parent.Xrm.Navigation.navigateBack(); return; } } catch (e) { /* ignore */ }
-    show("ok", "Use the close button of this dialog to return to the record.");
+    try { window.close(); } catch (e) { /* ignore */ }
+    // If the host keeps the dialog open, tell the user how to return to the record.
+    setTimeout(function () { show("ok", "Use the close button of this dialog to return to the record."); }, 300);
   }
 
   confirmButton.addEventListener("click", function () {
